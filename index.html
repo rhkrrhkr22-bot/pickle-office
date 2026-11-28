@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#eef0f3" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nabi Office · 나비 본부" />
-<meta property="og:description" content="4개 파트가 함께 움직이는 합동 비서실 — 3D 오피스 맵 데모" />
+<meta property="og:description" content="4개 파트가 함께 움직이는 합동 비서실 — 실시간 가동 현황" />
 <meta property="og:image" content="https://rhkrrhkr22-bot.github.io/pickle-office/assets/office-map.jpg" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231b2432'/%3E%3Ctext x='32' y='43' font-family='sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E3%84%B4.%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
@@ -20,10 +20,13 @@
       <div class="logo" aria-hidden="true">ㄴ.</div>
       <div class="brand-text">
         <h1>Nabi Office</h1>
-        <p>나비 본부 · 4개 파트 가동 중</p>
+        <p id="brandSub">나비 본부 · 현황 불러오는 중</p>
       </div>
     </div>
-    <div class="live"><span class="live-dot" aria-hidden="true"></span>LIVE</div>
+    <div class="live-wrap">
+      <div class="live" id="liveBadge"><span class="live-dot" aria-hidden="true"></span><span id="liveText">LIVE</span></div>
+      <p class="sync-note" id="syncNote">마지막 동기화 —</p>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="오피스 섹션">
@@ -38,30 +41,23 @@
     <!-- 오피스 -->
     <section class="panel is-active" id="panel-office" role="tabpanel" aria-labelledby="tab-office" data-panel="office">
       <div class="card intro-card">
-        <span class="chip">Workspace</span>
-        <h2>4개 파트가 대기 중이에요</h2>
-        <p class="sub">공간이나 담당자를 탭하면 최근 진행 현황을 바로 볼 수 있어요.</p>
+        <span class="chip" id="officeChip">Workspace</span>
+        <h2 id="officeTitle">현황을 불러오고 있어요</h2>
+        <p class="sub" id="officeSub">잠시만 기다려 주세요.</p>
       </div>
 
       <div class="controls">
         <button class="pill pill-toggle" id="motionToggle" type="button" aria-pressed="true">
           <span class="pill-dot" aria-hidden="true"></span><span id="motionLabel">모션 ON</span>
         </button>
-        <span class="pill">가동 4파트</span>
-        <span class="pill">나비 본부</span>
+        <span class="pill" id="pillParts">가동 파트 —</span>
+        <span class="pill" id="pillUpdated">동기화 —</span>
       </div>
 
       <div class="map-card">
         <div class="map-wrap" id="mapWrap">
-          <img src="assets/office-map.jpg" alt="나비 오피스 3D 아이소메트릭 평면도 — 회의실, 지휘실, 파티션 책상 3개, 라운지" />
-          <div class="pins" id="pins">
-            <button class="pin" type="button" data-space="meeting" style="left:19%;top:49%;animation-delay:0s" aria-label="대회의실 상세 보기"><span class="pin-dot" aria-hidden="true"></span>대회의실</button>
-            <button class="pin" type="button" data-space="command" style="left:57%;top:33%;animation-delay:.55s" aria-label="지휘실 상세 보기"><span class="pin-dot" aria-hidden="true"></span>지휘실</button>
-            <button class="pin" type="button" data-space="research" style="left:34%;top:59%;animation-delay:1.1s" aria-label="리서치 상세 보기"><span class="pin-dot" aria-hidden="true"></span>리서치</button>
-            <button class="pin" type="button" data-space="schedule" style="left:50%;top:63%;animation-delay:1.65s" aria-label="일정·정리 상세 보기"><span class="pin-dot" aria-hidden="true"></span>일정·정리</button>
-            <button class="pin" type="button" data-space="docs" style="left:68%;top:68%;animation-delay:2.2s" aria-label="문서실 상세 보기"><span class="pin-dot" aria-hidden="true"></span>문서실</button>
-            <button class="pin" type="button" data-space="lounge" style="left:87%;top:77%;animation-delay:2.75s" aria-label="라운지 상세 보기"><span class="pin-dot" aria-hidden="true"></span>라운지</button>
-          </div>
+          <img src="assets/office-map.jpg" alt="나비 오피스 3D 아이소메트릭 평면도 — 대회의실, 지휘실, 파티션 책상 3개, 라운지" />
+          <div class="pins" id="pins"></div>
         </div>
       </div>
 
@@ -74,12 +70,8 @@
           <span class="status-dot" id="detailStatus">가동 중</span>
         </div>
         <p class="detail-sub" id="detailOwner">나비 · 본부 총괄</p>
-        <p class="detail-desc" id="detailDesc">4개 파트에 일감을 나누고 마감 순서를 정하는 자리예요. 오렌지 마스코트가 하루 종일 노트북을 붙잡고 있어요.</p>
-        <ul class="detail-list" id="detailList">
-          <li><span>최근</span>파트별 일감 배분표 갱신</li>
-          <li><span>진행</span>내일 마감 건 우선순위 조정</li>
-          <li><span>다음</span>일일 현황 정리 공유</li>
-        </ul>
+        <p class="detail-desc" id="detailDesc">현황 데이터를 불러오면 이 자리의 최근 진행 상황이 여기에 표시됩니다.</p>
+        <ul class="detail-list" id="detailList"></ul>
         <button class="link-btn" id="detailJump" data-jump="status" type="button">현황 탭 열기 →</button>
       </div>
     </section>
@@ -88,48 +80,17 @@
     <section class="panel" id="panel-meeting" role="tabpanel" aria-labelledby="tab-meeting" data-panel="meeting" hidden>
       <div class="section-head">
         <h2>회의실</h2>
-        <p>대회의실과 소회의실 예약 현황, 그리고 이번 주 안건이에요.</p>
+        <p>대회의실과 소회의실 사용 현황, 그리고 이번 주 안건이에요.</p>
       </div>
 
-      <div class="grid-2">
-        <div class="card room">
-          <div class="card-top">
-            <span class="chip">대회의실</span>
-            <span class="status-dot busy">사용 중</span>
-          </div>
-          <h3>주간 킥오프</h3>
-          <p class="detail-sub">4개 파트 담당 전원 · 6석 원형 테이블</p>
-          <ul class="detail-list">
-            <li><span>진행</span>10:00 – 10:40 · 지난 안건 복기</li>
-            <li><span>다음</span>파트별 일감 배분 확인</li>
-          </ul>
-        </div>
-
-        <div class="card room">
-          <div class="card-top">
-            <span class="chip">소회의실</span>
-            <span class="status-dot idle">비어 있음</span>
-          </div>
-          <h3>리서치 리뷰</h3>
-          <p class="detail-sub">리서치 파트 + 문서실 · 2인</p>
-          <ul class="detail-list">
-            <li><span>진행</span>자료 조사 3건 초안 검토</li>
-            <li><span>다음</span>요약본 정리 후 공유</li>
-          </ul>
-        </div>
-      </div>
+      <div class="grid-2" id="meetingRooms"></div>
 
       <div class="card">
         <div class="card-top">
           <span class="chip">이번 주 안건</span>
-          <span class="muted">4건</span>
+          <span class="muted" id="agendaCount">—</span>
         </div>
-        <ul class="agenda">
-          <li><b>01</b><div><strong>파트 간 동기화 회의</strong><span>금요일 오후 · 대회의실</span></div><em class="tag-done">정리 완료</em></li>
-          <li><b>02</b><div><strong>자료 조사 결과 공유</strong><span>리서치 파트 발표</span></div><em class="tag-live">진행 중</em></li>
-          <li><b>03</b><div><strong>주간 일정표 확정</strong><span>일정·정리 파트</span></div><em class="tag-wait">대기</em></li>
-          <li><b>04</b><div><strong>회의록 배포</strong><span>문서실 작성</span></div><em class="tag-wait">대기</em></li>
-        </ul>
+        <ul class="agenda" id="agendaList"></ul>
       </div>
     </section>
 
@@ -140,76 +101,14 @@
         <p>파티션 책상 3개와 지휘실에서 돌아가는 4개 파트의 오늘 작업이에요.</p>
       </div>
 
-      <div class="grid-2">
-        <div class="card part">
-          <div class="part-icon" aria-hidden="true">🐰</div>
-          <div class="part-body">
-            <div class="card-top">
-              <span class="chip">리서치 파트</span>
-              <span class="status-dot">가동 중</span>
-            </div>
-            <h3>토끼 · 조사 담당</h3>
-            <p class="detail-sub">자료 조사 3건을 모으고 요약하는 중이에요.</p>
-            <div class="bar"><i style="width: 68%"></i></div>
-            <p class="bar-label">오늘 진행률 68%</p>
-          </div>
-        </div>
-
-        <div class="card part">
-          <div class="part-icon" aria-hidden="true">🐻</div>
-          <div class="part-body">
-            <div class="card-top">
-              <span class="chip">일정·정리 파트</span>
-              <span class="status-dot">가동 중</span>
-            </div>
-            <h3>곰 · 일정 담당</h3>
-            <p class="detail-sub">주간 일정표를 갱신하고 겹치는 시간을 정리하고 있어요.</p>
-            <div class="bar"><i style="width: 54%"></i></div>
-            <p class="bar-label">오늘 진행률 54%</p>
-          </div>
-        </div>
-
-        <div class="card part">
-          <div class="part-icon" aria-hidden="true">🐱</div>
-          <div class="part-body">
-            <div class="card-top">
-              <span class="chip">문서실</span>
-              <span class="status-dot">가동 중</span>
-            </div>
-            <h3>고양이 · 문서 담당</h3>
-            <p class="detail-sub">회의록 초안과 공유용 요약본을 쓰고 있어요.</p>
-            <div class="bar"><i style="width: 41%"></i></div>
-            <p class="bar-label">오늘 진행률 41%</p>
-          </div>
-        </div>
-
-        <div class="card part">
-          <div class="part-icon orange" aria-hidden="true">🦊</div>
-          <div class="part-body">
-            <div class="card-top">
-              <span class="chip">지휘실</span>
-              <span class="status-dot">지휘 중</span>
-            </div>
-            <h3>나비 · 총괄</h3>
-            <p class="detail-sub">파트별 일감을 나누고 마감 순서를 조정하고 있어요.</p>
-            <div class="bar"><i style="width: 78%"></i></div>
-            <p class="bar-label">오늘 진행률 78%</p>
-          </div>
-        </div>
-      </div>
+      <div class="grid-2" id="partCards"></div>
 
       <div class="card">
         <div class="card-top">
           <span class="chip">작업 보드</span>
-          <span class="muted">7건</span>
+          <span class="muted" id="taskCount">—</span>
         </div>
-        <ul class="tasks">
-          <li><label class="check"><input type="checkbox" checked disabled /><span>자료 조사 1건 요약 완료</span></label><em class="tag-done">완료</em></li>
-          <li><label class="check"><input type="checkbox" checked disabled /><span>파트별 일감 배분표 정리</span></label><em class="tag-done">완료</em></li>
-          <li><label class="check"><input type="checkbox" disabled /><span>주간 일정표 확정</span></label><em class="tag-live">진행 중</em></li>
-          <li><label class="check"><input type="checkbox" disabled /><span>회의록 초안 작성</span></label><em class="tag-live">진행 중</em></li>
-          <li><label class="check"><input type="checkbox" disabled /><span>공유용 요약본 2부</span></label><em class="tag-wait">대기</em></li>
-        </ul>
+        <ul class="tasks" id="taskList"></ul>
       </div>
     </section>
 
@@ -220,38 +119,23 @@
         <p>가동 상태와 오늘의 진행률을 한눈에 보여드려요.</p>
       </div>
 
-      <div class="stats">
-        <div class="card stat"><b>4</b><span>가동 파트</span></div>
-        <div class="card stat"><b>12</b><span>완료 작업</span></div>
-        <div class="card stat"><b>5</b><span>진행 중</span></div>
-        <div class="card stat"><b>2</b><span>대기</span></div>
-      </div>
+      <div class="stats" id="statsGrid"></div>
 
       <div class="card">
         <div class="card-top">
           <span class="chip">파트별 진행률</span>
-          <span class="muted">오늘 기준</span>
+          <span class="muted" id="progressNote">오늘 기준</span>
         </div>
-        <div class="progress">
-          <div class="progress-row"><span>지휘실</span><div class="bar"><i style="width: 78%"></i></div><em>78%</em></div>
-          <div class="progress-row"><span>리서치</span><div class="bar"><i style="width: 68%"></i></div><em>68%</em></div>
-          <div class="progress-row"><span>일정·정리</span><div class="bar"><i style="width: 54%"></i></div><em>54%</em></div>
-          <div class="progress-row"><span>문서실</span><div class="bar"><i style="width: 41%"></i></div><em>41%</em></div>
-        </div>
+        <div class="progress" id="progressRows"></div>
       </div>
 
       <div class="card">
         <div class="card-top">
           <span class="chip">최근 활동</span>
-          <span class="muted">방금 전</span>
+          <span class="muted" id="feedNote">—</span>
         </div>
-        <ul class="feed">
-          <li><span class="feed-dot"></span><div><strong>문서실</strong> 회의록 초안 3번째 문단 정리 중<time>1분 전</time></div></li>
-          <li><span class="feed-dot"></span><div><strong>지휘실</strong> 내일 마감 건을 리서치 파트로 넘겼어요<time>8분 전</time></div></li>
-          <li><span class="feed-dot"></span><div><strong>일정·정리</strong> 주간 일정표에서 겹친 2건을 정리했어요<time>21분 전</time></div></li>
-          <li><span class="feed-dot"></span><div><strong>리서치</strong> 자료 조사 2건 요약을 마쳤어요<time>34분 전</time></div></li>
-          <li><span class="feed-dot"></span><div><strong>라운지</strong> 잠깐 충전하고 다시 자리로 돌아왔어요<time>52분 전</time></div></li>
-        </ul>
+        <ul class="feed" id="feedList"></ul>
+        <p class="notice" id="statusNotice">현황 데이터를 불러오면 최근 활동이 여기에 표시됩니다.</p>
       </div>
     </section>
 
@@ -267,7 +151,7 @@
           <input id="memoInput" type="text" maxlength="120" placeholder="메모를 입력하세요 (최대 120자)" autocomplete="off" aria-label="메모 입력" />
           <button class="save-btn" type="submit">추가</button>
         </form>
-        <p class="notice">이 브라우저에만 저장됩니다 (localStorage) · 실시간 DB 연동 전 임시 보관</p>
+        <p class="notice">이 브라우저에만 저장됩니다 (localStorage) · 이 기기에서만 보이는 개인 메모</p>
         <div class="memo-head">
           <span class="chip">저장된 메모</span>
           <span class="muted" id="memoCount">0개</span>
@@ -281,9 +165,13 @@
   <footer class="foot">
     <span>Nabi Office</span>
     <span class="foot-sep">·</span>
-    <span>합동 비서실 데모 페이지</span>
+    <span>status.json 연동</span>
+    <span class="foot-sep">·</span>
+    <span id="footUpdated">—</span>
   </footer>
 </div>
+
+<noscript><p class="noscript">이 페이지는 자바스크립트로 현황을 불러옵니다. 스크립트를 켜면 가동 현황이 보여요.</p></noscript>
 
 <script src="app.js"></script>
 </body>

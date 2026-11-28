@@ -82,6 +82,22 @@ body {
   letter-spacing: -.3px;
 }
 
+.live-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.sync-note {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #98a1ae;
+  letter-spacing: -.1px;
+  white-space: nowrap;
+}
+
 .live {
   display: inline-flex;
   align-items: center;
@@ -94,6 +110,17 @@ body {
   font-weight: 800;
   letter-spacing: .4px;
   white-space: nowrap;
+}
+
+.live.is-snapshot {
+  background: #eef0f4;
+  color: #6c7686;
+}
+
+.live.is-snapshot .live-dot {
+  background: #aab2c0;
+  box-shadow: 0 0 0 4px rgba(170, 178, 192, .16);
+  animation: none;
 }
 
 .live-dot {
@@ -579,7 +606,7 @@ em { font-style: normal; }
 
 .progress-row {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) 48px;
+  grid-template-columns: 108px minmax(0, 1fr) 48px;
   align-items: center;
   gap: 14px;
   font-size: 16px;
@@ -711,6 +738,16 @@ em { font-style: normal; }
   text-align: center;
 }
 
+/* ── 안내 ── */
+.noscript {
+  max-width: 1120px;
+  margin: 0 auto 40px;
+  padding: 0 28px;
+  color: #6c7686;
+  font-size: 15px;
+  text-align: center;
+}
+
 /* ── 푸터 ── */
 .foot {
   display: flex;
@@ -729,6 +766,7 @@ em { font-style: normal; }
   .brand-text p { font-size: 15px; }
   .logo { width: 60px; height: 60px; flex-basis: 60px; border-radius: 18px; font-size: 21px; }
   .live { padding: 9px 16px; font-size: 14px; }
+  .sync-note { font-size: 12px; }
   .tabs { border-radius: 22px; }
   .tab { font-size: 16px; padding: 13px 20px; }
   .card { padding: 24px 22px; border-radius: 24px; }
@@ -756,9 +794,9 @@ em { font-style: normal; }
   /* 좁은 화면에서는 핀이 겹치지 않도록 위치를 살짝 흩어 놓습니다 */
   .pin[data-space="meeting"] { left: 14% !important; top: 44% !important; }
   .pin[data-space="command"] { left: 56% !important; top: 30% !important; }
-  .pin[data-space="research"] { left: 29% !important; top: 58% !important; }
-  .pin[data-space="schedule"] { left: 51% !important; top: 67% !important; }
-  .pin[data-space="docs"] { left: 71% !important; top: 71% !important; }
+  .pin[data-space="london"] { left: 27% !important; top: 57% !important; }
+  .pin[data-space="schedule"] { left: 49% !important; top: 66% !important; }
+  .pin[data-space="docs"] { left: 72% !important; top: 71% !important; }
   .pin[data-space="lounge"] { left: 88% !important; top: 78% !important; }
   .detail-list li { font-size: 15px; }
   .memo-form input { font-size: 16px; padding: 14px 16px; }
