@@ -391,7 +391,7 @@
       row.appendChild(el("em", null, part.progress + "%"));
       rows.appendChild(row);
     });
-    $("progressNote").textContent = stats.note || "오늘 기준";
+    $("progressNote").textContent = "오늘 기준";
 
     var feed = d.feed || [];
     var list = $("feedList");
