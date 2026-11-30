@@ -216,7 +216,7 @@
 
   /* ───────────────── D-Day ───────────────── */
   function renderDday() {
-    var d = state.data.dday || {};
+    var d = state.data.dday || { label: "런던 출국", date: "2027-01-18" };
     var info = d.date ? { diff: daysUntil(d.date), date: d.date, label: d.label || "출국", route: d.route || "" } : null;
     var num = $("ddayNum");
     var label = $("ddayLabel");
