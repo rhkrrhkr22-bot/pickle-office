@@ -1,6 +1,6 @@
 # Nabi Office
 
-나비 합동 비서실(Nabi Office) 데모 페이지입니다. 3D 아이소메트릭 오피스 맵 위의 핀을 눌러 공간별 현황을 보고, 회의실·작업실·현황·메모 탭을 오갈 수 있는 정적 웹페이지예요.
+나비 합동 비서실(Nabi Office) 공개 현황판입니다. 3D 아이소메트릭 오피스 맵 위의 핀을 눌러 공간별 현황을 보고, 회의실·작업실·현황·메모 탭을 오갈 수 있는 정적 웹페이지예요.
 
 ## 구성
 
@@ -8,16 +8,59 @@
 | --- | --- |
 | `index.html` | 페이지 마크업 |
 | `styles.css` | 디자인·반응형 스타일 |
-| `app.js` | 탭 전환, 핀 상세 카드, 모션 토글, 메모 저장 |
+| `app.js` | 탭 전환, 핀 상세 카드, D-Day 계산, 결재함·시장 요약·타임라인 렌더, 메모 저장 |
+| `status.json` | 현황 데이터 (아래 스키마) |
 | `assets/office-map.jpg` | 3D 아이소메트릭 오피스 일러스트 |
 
 ## 기능
 
-- **오피스** — 지도 위 6개 핀(대회의실·지휘실·리서치·일정·정리·문서실·라운지)을 누르면 아래 상세 카드가 바뀝니다. `모션 ON` 버튼으로 핀의 부유 모션을 켜고 끌 수 있어요.
+- **오피스** — 📋 내 결재함(결정만 남은 안건) → 오피스 인트로(D-Day) → 📈 오늘의 시장 요약 → 지도 위 6개 핀(대회의실·지휘실·런던 준비·일정·메일·문서실·라운지)과 상세 카드. `모션 ON` 버튼으로 핀의 부유 모션을 켜고 끌 수 있어요.
 - **회의실** — 회의실 사용 현황과 이번 주 안건
-- **작업실** — 4개 파트의 오늘 작업과 진행률
-- **현황** — 가동 지표, 파트별 진행률, 최근 활동
+- **작업실** — 4개 파트의 오늘 작업과 체크리스트 진도
+- **현황** — 작업 보드 자동 집계, 🗓 타임라인(이번 주 / 12월 마감 / 출국 직전), 파트별 체크리스트, 최근 활동
 - **메모** — 브라우저 `localStorage`에 저장되는 로컬 메모 (서버 없음)
+- **D-Day** — `status.json`의 `dday.date`(기본 2027-01-18)를 브라우저에서 계산해 `D-48` / `D-DAY` / `D+n`으로 표시합니다. 숫자는 저장하지 않습니다.
+
+## status.json 스키마 (v3)
+
+상단 공통
+
+| 키 | 형 | 설명 |
+| --- | --- | --- |
+| `schema` | number | 현재 `3` |
+| `updatedAt` | ISO8601(+09:00) | 마지막 갱신 시각 |
+| `dday` | object | `{ label, date:"YYYY-MM-DD", route }` — 남은 일수는 클라이언트가 계산 |
+| `overall` | object | `{ state, activeParts, totalParts, headline, summary }` |
+| `stats` | object | `{ completed, running, waiting, note }` — 화면은 `tasks` 배열에서 다시 세므로 참고값 |
+
+새 블록 3개
+
+| 키 | 형 | 설명 |
+| --- | --- | --- |
+| `marketBrief` | object \| null | `{ session, asOf, generatedAt, source, rows[], summary[], disclaimer }`. `rows[]` = `{ label, value, chg, dir:"up"|"down"|"flat" }`, `summary[]` = 짧은 문장 배열(권장 3줄). 없으면 카드가 숨겨집니다. |
+| `decisions` | array | `{ id, title, detail, due:"YYYY-MM-DD"\|null, tag }` — 위에서부터 결재함 카드에 표시. `due`는 `D-18` 칩으로 계산됩니다. |
+| `timeline` | array | `{ id, label, range, items[]{ date, text, state:"done"|"live"|"wait"|"key", flag? } }` — 시간축 그룹(예: 이번 주 / 12월 마감 / 출국 직전). |
+
+기존 블록
+
+| 키 | 설명 |
+| --- | --- |
+| `pins[]` | `{ id, group, label, x, y, delay }` — 지도 위 핀 좌표(%) |
+| `parts[]` | `{ id, kind, name, status, statusClass, owner, icon, tone, desc, checklist[]{ text, done }, list[]…, jump, jumpLabel }` |
+| `spaces[]` | 회의실·라운지 등 공간 상세 |
+| `meeting` | `{ rooms[], agenda[] }` |
+| `tasks[]` | `{ text, state:"done"|"live"|"wait", label }` — 현황 통계·작업 보드의 단일 출처 |
+| `feed[]` | `{ source, text, at }` — 최근 활동 |
+| `notice` | 하단 안내 문구 |
+
+### 갱신 규칙 (자동 갱신용)
+
+1. `marketBrief`만 바꿀 때: `asOf`, `generatedAt`, `rows`, `summary`를 새 값으로 교체하고 `updatedAt`도 함께 갱신합니다. `decisions`·`timeline`·`parts`는 건드리지 않습니다.
+2. `decisions`에서 처리된 안건은 배열에서 빼면 카드가 자동으로 줄어듭니다. 3건이 비면 카드가 숨겨집니다.
+3. `timeline` 항목의 `state`는 `done`/`live`/`wait`/`key` 중 하나만 씁니다.
+4. `parts[].checklist`의 `done`만 바꾸면 진행률(%)과 `n/m 완료`가 자동 계산됩니다. 임의의 `progress` 숫자는 쓰지 않습니다.
+5. `tasks`를 바꾸면 현황의 완료·진행·대기 숫자가 자동으로 따라갑니다.
+6. 어떤 블록이 없거나 비어도 페이지는 그 카드만 숨기고 나머지는 정상 표시합니다.
 
 ## 배포
 
@@ -25,4 +68,4 @@ GitHub Pages(`main` 브랜치 `/` 루트)로 배포됩니다. 별도 빌드 과�
 
 ## 메모
 
-이 페이지의 파트·인원·일정은 모두 데모용 예시이며, 실제 개인정보는 포함하지 않습니다.
+이 페이지는 비식별 현황만 담습니다. 실명·연락처·주소·금액·거래처 이름은 넣지 않고, 시장 수치는 공개 시장 데이터만 사용합니다.

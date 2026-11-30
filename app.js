@@ -4,9 +4,10 @@
 
   /* ───────────────── 내장 fallback (status.json 을 못 불러올 때) ───────────────── */
   var FALLBACK = {
-    schema: 2,
+    schema: 3,
     updatedAt: null,
     timezone: "Asia/Seoul",
+    dday: { label: "런던 출국", date: "2027-01-18", route: "인천 → 런던" },
     overall: {
       state: "정상 가동",
       activeParts: 4,
@@ -14,7 +15,10 @@
       headline: "4개 파트가 함께 움직이고 있어요",
       summary: "지휘실이 일감을 나누고, 세 파트가 각자 자리에서 오늘 몫을 처리하고 있어요."
     },
-    stats: { completed: 12, running: 5, waiting: 3, note: "오늘 누적" },
+    stats: { completed: 4, running: 3, waiting: 2, note: "" },
+    marketBrief: null,
+    decisions: [],
+    timeline: [],
     pins: [
       { id: "meeting", label: "대회의실", x: 19, y: 49, delay: 0 },
       { id: "command", label: "지휘실", x: 57, y: 33, delay: 0.55 },
@@ -28,7 +32,12 @@
         id: "command", kind: "파트 · 총괄", name: "지휘실", status: "지휘 중", statusClass: "",
         owner: "나비 · 본부 총괄", icon: "🦊", tone: "orange",
         desc: "전체 작업과 리서치를 총괄하는 자리예요.",
-        progress: 82,
+        checklist: [
+          { text: "제1차 설립회의 안건 정리", done: true },
+          { text: "P01 1단계 구현·검증", done: true },
+          { text: "일일 브리핑 루틴", done: true },
+          { text: "이번 주 우선순위 조정", done: false }
+        ],
         list: [["최근", "일일 브리핑 정리 완료"], ["진행", "이번 주 작업 우선순위 조정 중"], ["다음", "파트별 진행률 취합"]],
         jump: "status", jumpLabel: "현황 탭 열기 →"
       },
@@ -36,7 +45,12 @@
         id: "london", kind: "파트 · 이주 준비", name: "런던 준비실", status: "가동 중", statusClass: "",
         owner: "런던 준비 담당", icon: "🐰", tone: "",
         desc: "해외 이주와 항공권 사전 조율을 맡은 자리예요.",
-        progress: 48,
+        checklist: [
+          { text: "이주 체크리스트 골격", done: true },
+          { text: "주거 후보 조건 비교", done: true },
+          { text: "항공편 일정 조율", done: false },
+          { text: "플레이리스트·MP3 정비", done: false }
+        ],
         list: [["최근", "이주 체크리스트 갱신 완료"], ["진행", "주거 후보 조건 비교 중"], ["다음", "항공편 일정 조율"]],
         jump: "work", jumpLabel: "작업실 탭 열기 →"
       },
@@ -44,7 +58,12 @@
         id: "schedule", kind: "파트 · 일정", name: "일정·메일실", status: "정상 가동", statusClass: "",
         owner: "일정·메일 담당", icon: "🐻", tone: "",
         desc: "매일 아침 브리핑과 일정, 메일함을 살피는 자리예요.",
-        progress: 91,
+        checklist: [
+          { text: "아침 브리핑 발송", done: true },
+          { text: "주간 일정표 정리", done: true },
+          { text: "오늘 일정 확인", done: true },
+          { text: "내일 브리핑 초안", done: false }
+        ],
         list: [["최근", "08:25 아침 브리핑 발송"], ["진행", "주간 일정표 갱신 중"], ["다음", "내일 브리핑 초안 준비"]],
         jump: "work", jumpLabel: "작업실 탭 열기 →"
       },
@@ -52,7 +71,11 @@
         id: "docs", kind: "파트 · 문서", name: "문서·자료실", status: "가동 중", statusClass: "",
         owner: "문서 담당", icon: "🐱", tone: "",
         desc: "자료를 모으고 요약해 문서로 남기는 자리예요.",
-        progress: 63,
+        checklist: [
+          { text: "자료 요약 1건 마감", done: true },
+          { text: "문서 초안 2건 작성", done: false },
+          { text: "보관 자료 분류", done: false }
+        ],
         list: [["최근", "자료 요약 1건 마감"], ["진행", "문서 초안 2건 작성 중"], ["다음", "검토 후 보관 분류"]],
         jump: "work", jumpLabel: "작업실 탭 열기 →"
       }
@@ -143,6 +166,197 @@
       li.appendChild(label);
       li.appendChild(document.createTextNode(row[1]));
       ul.appendChild(li);
+    });
+  }
+
+  /* ───────────────── 날짜 · 진행률 계산 ───────────────── */
+  var DAY_MS = 86400000;
+
+  // "2027-01-18" 을 KST 자정으로 읽고 남은 일수를 센다 (D-48 / D-DAY / D+n)
+  function daysUntil(dateStr) {
+    if (!dateStr) return null;
+    var d = new Date(dateStr + "T00:00:00+09:00");
+    if (isNaN(d.getTime())) return null;
+    return Math.ceil((d.getTime() - Date.now()) / DAY_MS);
+  }
+
+  function ddayText(diff) {
+    if (diff === null) return "—";
+    if (diff > 0) return "D-" + diff;
+    if (diff === 0) return "D-DAY";
+    return "D+" + (-diff);
+  }
+
+  function fmtMD(iso) {
+    if (!iso) return "";
+    var m = String(iso).match(/^\d{4}-(\d{2})-(\d{2})$/);
+    if (!m) return String(iso);
+    return Number(m[1]) + "/" + Number(m[2]);
+  }
+
+  function partStat(part) {
+    var list = part && part.checklist;
+    if (Array.isArray(list) && list.length) {
+      var done = 0;
+      list.forEach(function (item) { if (item && item.done) done++; });
+      return { done: done, total: list.length, pct: Math.round((done / list.length) * 100) };
+    }
+    if (part && typeof part.progress === "number") {
+      // 예전 스키마(임의 진행률) 호환: 체크리스트가 없을 때만 사용
+      return { done: null, total: null, pct: Math.max(0, Math.min(100, part.progress)) };
+    }
+    return null;
+  }
+
+  function statLabel(st) {
+    if (!st) return "";
+    if (st.total) return st.done + "/" + st.total + " 완료 · " + st.pct + "%";
+    return "진행률 " + st.pct + "%";
+  }
+
+  /* ───────────────── D-Day ───────────────── */
+  function renderDday() {
+    var d = state.data.dday || {};
+    var info = d.date ? { diff: daysUntil(d.date), date: d.date, label: d.label || "출국", route: d.route || "" } : null;
+    var num = $("ddayNum");
+    var label = $("ddayLabel");
+    var badge = $("ddayBadge");
+    var line = $("ddayLine");
+    var diff = info ? info.diff : null;
+
+    num.textContent = ddayText(diff);
+    label.textContent = info ? info.label : "출국";
+    if (badge) {
+      badge.classList.toggle("is-today", diff === 0);
+      badge.classList.toggle("is-past", diff !== null && diff < 0);
+      if (info) badge.setAttribute("title", info.label + " " + info.date + " · " + ddayText(diff));
+    }
+    if (line) {
+      if (!info) {
+        line.textContent = "";
+      } else {
+        var tail = info.route ? " · " + info.route : "";
+        line.textContent = diff > 0
+          ? info.label + "까지 " + diff + "일 · " + info.date + tail
+          : info.label + " " + info.date + tail;
+      }
+    }
+    var note = $("timelineNote");
+    if (note) {
+      note.textContent = info ? "출국 " + ddayText(diff) + " · " + info.date + " 기준" : "—";
+    }
+  }
+
+  /* ───────────────── 내 결재함 ───────────────── */
+  function renderDecisions() {
+    var card = $("decisionsCard");
+    var list = $("decisionList");
+    var arr = state.data.decisions;
+    list.innerHTML = "";
+    if (!Array.isArray(arr) || !arr.length) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    arr.forEach(function (item, i) {
+      var li = document.createElement("li");
+      li.appendChild(el("span", "dec-num", (i + 1 < 10 ? "0" : "") + (i + 1)));
+
+      var body = el("div", "dec-body");
+      body.appendChild(el("strong", null, item.title || ""));
+      if (item.detail) body.appendChild(el("span", null, item.detail));
+      li.appendChild(body);
+
+      if (item.due) {
+        var diff = daysUntil(item.due);
+        var chip = el("span", "dec-due", ddayText(diff));
+        chip.setAttribute("title", fmtMD(item.due) + " 마감");
+        if (diff !== null && diff <= 7) chip.className += " is-soon";
+        li.appendChild(chip);
+      } else if (item.tag) {
+        li.appendChild(el("span", "dec-due is-soft", item.tag));
+      }
+      list.appendChild(li);
+    });
+    $("decisionCount").textContent = arr.length + "건 대기";
+  }
+
+  /* ───────────────── 오늘의 시장 요약 ───────────────── */
+  function dirClass(row) {
+    var dir = row.dir ? String(row.dir) : "";
+    if (dir === "up" || dir === "down" || dir === "flat") return dir;
+    var chg = String(row.chg || "").replace(/\s/g, "");
+    if (/^[-−]/.test(chg)) return "down";
+    if (/^\+/.test(chg)) return "up";
+    return "flat";
+  }
+
+  function renderMarket() {
+    var card = $("marketCard");
+    var mb = state.data.marketBrief;
+    var rows = mb && Array.isArray(mb.rows) ? mb.rows : [];
+    if (!rows.length) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+
+    $("marketAsOf").textContent = mb.asOf || "—";
+
+    var box = $("marketRows");
+    box.innerHTML = "";
+    rows.forEach(function (row) {
+      var item = el("div", "market-item");
+      item.appendChild(el("span", null, row.label || ""));
+      item.appendChild(el("b", null, row.value || "—"));
+      var chg = el("i", "market-chg " + dirClass(row), row.chg || "");
+      item.appendChild(chg);
+      box.appendChild(item);
+    });
+
+    var sum = $("marketSummary");
+    sum.innerHTML = "";
+    (mb.summary || []).forEach(function (text) {
+      sum.appendChild(el("li", null, text));
+    });
+    sum.hidden = !(mb.summary && mb.summary.length);
+
+    var meta = [];
+    if (mb.session) meta.push("기준 세션 " + mb.session);
+    if (mb.source) meta.push(mb.source);
+    if (mb.disclaimer) meta.push(mb.disclaimer);
+    $("marketNote").textContent = meta.join(" · ");
+  }
+
+  /* ───────────────── 타임라인 ───────────────── */
+  function renderTimeline() {
+    var card = $("timelineCard");
+    var wrap = $("timelineWrap");
+    var groups = state.data.timeline;
+    wrap.innerHTML = "";
+    if (!Array.isArray(groups) || !groups.length) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+
+    groups.forEach(function (group) {
+      var box = el("div", "tl-group");
+      var head = el("div", "tl-head");
+      head.appendChild(el("strong", null, group.label || ""));
+      if (group.range) head.appendChild(el("span", null, group.range));
+      box.appendChild(head);
+
+      var ul = el("ul", "tl-items");
+      (group.items || []).forEach(function (item) {
+        var li = el("li", "is-" + (item.state || "wait"));
+        if (item.date) li.appendChild(el("time", null, fmtMD(item.date)));
+        li.appendChild(el("span", null, item.text || ""));
+        if (item.flag) li.appendChild(el("em", "tl-flag", item.flag));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      wrap.appendChild(box);
     });
   }
 
@@ -328,13 +542,16 @@
       body.appendChild(el("h3", null, part.owner));
       body.appendChild(el("p", "detail-sub", part.desc));
 
-      if (typeof part.progress === "number") {
-        var bar = el("div", "bar");
-        var fill = document.createElement("i");
-        fill.style.width = Math.max(0, Math.min(100, part.progress)) + "%";
-        bar.appendChild(fill);
-        body.appendChild(bar);
-        body.appendChild(el("p", "bar-label", "오늘 진행률 " + part.progress + "%"));
+      if (typeof part.progress === "number" || Array.isArray(part.checklist)) {
+        var st = partStat(part);
+        if (st) {
+          var bar = el("div", "bar");
+          var fill = document.createElement("i");
+          fill.style.width = st.pct + "%";
+          bar.appendChild(fill);
+          body.appendChild(bar);
+          body.appendChild(el("p", "bar-label", "체크리스트 " + statLabel(st)));
+        }
       }
       card.appendChild(body);
       box.appendChild(card);
@@ -363,13 +580,27 @@
   function renderStatus() {
     var d = state.data;
     var stats = d.stats || {};
+    var tasks = Array.isArray(d.tasks) ? d.tasks : [];
+
+    // 작업 보드 배열에서 실제로 세어 본다 (표시용 숫자를 쓰지 않음)
+    var counts = { done: 0, live: 0, wait: 0 };
+    tasks.forEach(function (t) {
+      if (t.state === "done") counts.done++;
+      else if (t.state === "live") counts.live++;
+      else counts.wait++;
+    });
+    var value = function (key, fallback) {
+      if (tasks.length) return counts[key];
+      return typeof fallback === "number" ? fallback : "—";
+    };
+
     var grid = $("statsGrid");
     grid.innerHTML = "";
     [
       [d.overall && d.overall.activeParts, "가동 파트"],
-      [stats.completed, "완료 작업"],
-      [stats.running, "진행 중"],
-      [stats.waiting, "대기"]
+      [value("done", stats.completed), "완료 작업"],
+      [value("live", stats.running), "진행 중"],
+      [value("wait", stats.waiting), "대기"]
     ].forEach(function (row) {
       var card = el("div", "card stat");
       card.appendChild(el("b", null, row[0] === undefined || row[0] === null ? "—" : row[0]));
@@ -379,19 +610,26 @@
 
     var rows = $("progressRows");
     rows.innerHTML = "";
+    var totalDone = 0, totalAll = 0;
     (d.parts || []).forEach(function (part) {
-      if (typeof part.progress !== "number") return;
+      var st = partStat(part);
+      if (!st) return;
+      if (st.total) { totalDone += st.done; totalAll += st.total; }
       var row = el("div", "progress-row");
       row.appendChild(el("span", null, part.name));
       var bar = el("div", "bar");
       var fill = document.createElement("i");
-      fill.style.width = Math.max(0, Math.min(100, part.progress)) + "%";
+      fill.style.width = st.pct + "%";
       bar.appendChild(fill);
       row.appendChild(bar);
-      row.appendChild(el("em", null, part.progress + "%"));
+      row.appendChild(el("em", null, st.total ? st.done + "/" + st.total : st.pct + "%"));
       rows.appendChild(row);
     });
-    $("progressNote").textContent = "오늘 기준";
+    $("progressNote").textContent = totalAll
+      ? "체크리스트 " + totalDone + "/" + totalAll + " 완료"
+      : "오늘 기준";
+
+    renderTimeline();
 
     var feed = d.feed || [];
     var list = $("feedList");
@@ -500,8 +738,11 @@
 
   /* ───────────────── 렌더 / 로드 ───────────────── */
   function renderAll() {
+    renderDday();
     renderShell();
     renderPins();
+    renderDecisions();
+    renderMarket();
     renderMeeting();
     renderWork();
     renderStatus();
@@ -542,4 +783,7 @@
   }
   renderMemos();
   loadStatus();
+
+  // D-Day 는 자정이 지나면 바뀌므로 1분마다 다시 계산한다
+  setInterval(function () { renderDday(); }, 60000);
 })();

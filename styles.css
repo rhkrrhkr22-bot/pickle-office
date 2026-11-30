@@ -606,7 +606,7 @@ em { font-style: normal; }
 
 .progress-row {
   display: grid;
-  grid-template-columns: 108px minmax(0, 1fr) 48px;
+  grid-template-columns: 104px minmax(0, 1fr) 58px;
   align-items: center;
   gap: 14px;
   font-size: 16px;
@@ -638,6 +638,319 @@ em { font-style: normal; }
 .feed div { font-size: 16px; color: #47505f; }
 .feed strong { color: var(--ink); font-weight: 800; }
 .feed time { display: block; margin-top: 2px; font-size: 13px; color: #9aa3b1; }
+
+/* ── D-Day 배지 ── */
+.badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dday {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(27, 36, 50, .2);
+}
+
+.dday-num {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dday-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, .74);
+  letter-spacing: -.1px;
+}
+
+.dday.is-today {
+  background: linear-gradient(135deg, #12a35c, #0b7d46);
+  box-shadow: 0 8px 18px rgba(18, 163, 92, .28);
+}
+
+.dday.is-past { background: #5b6575; }
+
+.dday-line {
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #7a8494;
+  letter-spacing: -.2px;
+}
+
+.dday-line:empty { margin: 0; }
+
+/* ── 결재함 ── */
+.decisions-card {
+  border-left: 6px solid var(--orange);
+  padding-left: 26px;
+}
+
+.chip-accent {
+  background: #fdf1e6;
+  color: #a2540c;
+}
+
+.chip-blue {
+  background: #e8effc;
+  color: #1b4fa8;
+}
+
+.decisions-sub {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  letter-spacing: -.2px;
+}
+
+.decisions {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.decisions li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 2px;
+  border-top: 1px solid var(--line);
+}
+
+.decisions li:first-child { border-top: 0; }
+
+.dec-num {
+  flex: 0 0 30px;
+  height: 30px;
+  margin-top: 1px;
+  border-radius: 10px;
+  background: #fdf1e6;
+  color: #b45309;
+  font-size: 13px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dec-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.dec-body strong {
+  font-size: 18px;
+  letter-spacing: -.4px;
+}
+
+.dec-body span {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.dec-due {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #fdf0e2;
+  color: #a2540c;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dec-due.is-soon {
+  background: #fde8e4;
+  color: #c2410c;
+}
+
+.dec-due.is-soft {
+  background: #eef0f4;
+  color: #6c7686;
+}
+
+/* ── 시장 요약 ── */
+.market-rows {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.market-item {
+  background: #f7f8fa;
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.market-item span {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #7a8494;
+  letter-spacing: -.1px;
+}
+
+.market-item b {
+  display: block;
+  margin-top: 3px;
+  font-size: 21px;
+  letter-spacing: -.7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-chg {
+  display: inline-block;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-chg.up { color: #c2410c; }
+.market-chg.down { color: #1b4fa8; }
+.market-chg.flat { color: #6c7686; }
+
+.market-summary {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+
+.market-summary li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 15.5px;
+  color: #47505f;
+  letter-spacing: -.2px;
+}
+
+.market-summary li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c3cad6;
+}
+
+/* ── 타임라인 ── */
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.tl-group {
+  background: #f7f8fa;
+  border-radius: 20px;
+  padding: 16px 16px 12px;
+}
+
+.tl-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tl-head strong {
+  font-size: 15.5px;
+  letter-spacing: -.3px;
+}
+
+.tl-head span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #9aa3b1;
+  white-space: nowrap;
+}
+
+.tl-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.tl-items::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 14px;
+  bottom: 14px;
+  width: 1.5px;
+  background: #e1e5eb;
+}
+
+.tl-items li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 0 7px 16px;
+  font-size: 14.5px;
+  color: #3c4553;
+  letter-spacing: -.2px;
+}
+
+.tl-items li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cbd2dc;
+  box-shadow: 0 0 0 2px #f7f8fa;
+}
+
+.tl-items li.is-done::before { background: var(--green); }
+.tl-items li.is-live::before { background: var(--orange); }
+.tl-items li.is-key::before { background: var(--navy); }
+.tl-items li.is-key span { font-weight: 800; }
+
+.tl-items time {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #9aa3b1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-items li span { flex: 1 1 auto; }
+
+.tl-flag {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fde8e4;
+  color: #c2410c;
+}
 
 /* ── 메모 ── */
 .memo-form {
@@ -777,6 +1090,14 @@ em { font-style: normal; }
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat b { font-size: 32px; }
+  .dday { padding: 9px 14px; gap: 6px; }
+  .dday-num { font-size: 16px; }
+  .dday-label { font-size: 11.5px; }
+  .market-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .timeline { grid-template-columns: minmax(0, 1fr); }
+  .decisions-card { padding-left: 20px; }
+  .dec-body strong { font-size: 17px; }
+  .dec-body span { font-size: 14px; }
 }
 
 @media (max-width: 560px) {
@@ -786,6 +1107,20 @@ em { font-style: normal; }
   .logo { width: 50px; height: 50px; flex-basis: 50px; border-radius: 15px; font-size: 17px; }
   .live { padding: 7px 12px; font-size: 12px; gap: 6px; }
   .live-dot { width: 8px; height: 8px; }
+  .topbar { flex-wrap: wrap; gap: 12px; }
+  .live-wrap { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; }
+  .sync-note { width: 100%; }
+  .dday { padding: 7px 12px; }
+  .dday-num { font-size: 15px; }
+  .dday-label { font-size: 11px; }
+  .dday-line { font-size: 13.5px; }
+  .market-item { padding: 12px 13px; }
+  .market-item b { font-size: 18px; }
+  .market-summary li { font-size: 14.5px; }
+  .decisions li { gap: 10px; padding: 14px 0; }
+  .dec-num { flex-basis: 26px; height: 26px; border-radius: 8px; font-size: 12px; }
+  .dec-due { font-size: 12px; padding: 5px 10px; }
+  .tl-items li { font-size: 14px; }
   .tab { font-size: 15px; padding: 12px 16px; }
   .map-card { padding: 8px; }
   .map-wrap { border-radius: 18px; }

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#eef0f3" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nabi Office · 나비 본부" />
-<meta property="og:description" content="4개 파트가 함께 움직이는 합동 비서실 — 실시간 가동 현황" />
+<meta property="og:description" content="4개 파트가 함께 움직이는 합동 비서실 — 출국 D-Day, 오늘의 시장 요약, 결재함" />
 <meta property="og:image" content="https://rhkrrhkr22-bot.github.io/pickle-office/assets/office-map.jpg" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231b2432'/%3E%3Ctext x='32' y='43' font-family='sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E3%84%B4.%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
@@ -24,7 +24,13 @@
       </div>
     </div>
     <div class="live-wrap">
-      <div class="live" id="liveBadge"><span class="live-dot" aria-hidden="true"></span><span id="liveText">LIVE</span></div>
+      <div class="badge-row">
+        <span class="dday" id="ddayBadge" title="런던 출국 2027-01-18">
+          <span class="dday-num" id="ddayNum">D—</span>
+          <span class="dday-label" id="ddayLabel">런던 출국</span>
+        </span>
+        <div class="live" id="liveBadge"><span class="live-dot" aria-hidden="true"></span><span id="liveText">LIVE</span></div>
+      </div>
       <p class="sync-note" id="syncNote">마지막 동기화 —</p>
     </div>
   </header>
@@ -40,10 +46,30 @@
   <main>
     <!-- 오피스 -->
     <section class="panel is-active" id="panel-office" role="tabpanel" aria-labelledby="tab-office" data-panel="office">
+      <div class="card decisions-card" id="decisionsCard" hidden>
+        <div class="card-top">
+          <span class="chip chip-accent">📋 내 결재함</span>
+          <span class="muted" id="decisionCount">—</span>
+        </div>
+        <p class="decisions-sub" id="decisionsSub">제 쪽에서 더 진행할 수 없고, 결정만 남은 안건이에요.</p>
+        <ul class="decisions" id="decisionList"></ul>
+      </div>
+
       <div class="card intro-card">
         <span class="chip" id="officeChip">Workspace</span>
         <h2 id="officeTitle">현황을 불러오고 있어요</h2>
         <p class="sub" id="officeSub">잠시만 기다려 주세요.</p>
+        <p class="dday-line" id="ddayLine"></p>
+      </div>
+
+      <div class="card market-card" id="marketCard" hidden>
+        <div class="card-top">
+          <span class="chip chip-blue">📈 오늘의 시장 요약</span>
+          <span class="muted" id="marketAsOf">—</span>
+        </div>
+        <div class="market-rows" id="marketRows"></div>
+        <ul class="market-summary" id="marketSummary"></ul>
+        <p class="notice" id="marketNote"></p>
       </div>
 
       <div class="controls">
@@ -116,14 +142,22 @@
     <section class="panel" id="panel-status" role="tabpanel" aria-labelledby="tab-status" data-panel="status" hidden>
       <div class="section-head">
         <h2>현황</h2>
-        <p>가동 상태와 오늘의 진행률을 한눈에 보여드려요.</p>
+        <p>가동 상태와 실제 체크리스트 진도, 출국까지의 시간축을 한눈에 보여드려요.</p>
       </div>
 
       <div class="stats" id="statsGrid"></div>
 
+      <div class="card" id="timelineCard">
+        <div class="card-top">
+          <span class="chip">🗓 타임라인</span>
+          <span class="muted" id="timelineNote">—</span>
+        </div>
+        <div class="timeline" id="timelineWrap"></div>
+      </div>
+
       <div class="card">
         <div class="card-top">
-          <span class="chip">파트별 진행률</span>
+          <span class="chip">파트별 체크리스트</span>
           <span class="muted" id="progressNote">오늘 기준</span>
         </div>
         <div class="progress" id="progressRows"></div>
