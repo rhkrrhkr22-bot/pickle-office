@@ -17,6 +17,7 @@
 - **오피스** — 📋 내 결재함(결정만 남은 안건) → 오피스 인트로(D-Day) → 📈 오늘의 시장 요약 → 지도 위 6개 핀(대회의실·지휘실·런던 준비·일정·메일·문서실·라운지)과 상세 카드. `모션 ON` 버튼으로 핀의 부유 모션을 켜고 끌 수 있어요.
 - **회의실** — 회의실 사용 현황과 이번 주 안건
 - **작업실** — 4개 파트의 오늘 작업과 체크리스트 진도
+- **시장 요약** — 날짜 칩(최근 2일 이상)과 상태 배지(정상 / 부분 정상)로 지난 브리핑을 전환해 봅니다.
 - **현황** — 작업 보드 자동 집계, 🗓 타임라인(이번 주 / 12월 마감 / 출국 직전), 파트별 체크리스트, 최근 활동
 - **메모** — 브라우저 `localStorage`에 저장되는 로컬 메모 (서버 없음)
 - **D-Day** — `status.json`의 `dday.date`(기본 2027-01-18)를 브라우저에서 계산해 `D-48` / `D-DAY` / `D+n`으로 표시합니다. 숫자는 저장하지 않습니다.
@@ -37,7 +38,8 @@
 
 | 키 | 형 | 설명 |
 | --- | --- | --- |
-| `marketBrief` | object \| null | `{ session, asOf, generatedAt, source, rows[], summary[], disclaimer }`. `rows[]` = `{ label, value, chg, dir:"up"|"down"|"flat" }`, `summary[]` = 짧은 문장 배열(권장 3줄). 없으면 카드가 숨겨집니다. |
+| `marketBrief` | object \| null | `{ date, session, asOf, generatedAt, status, warnings[], source, rows[], summary[], disclaimer }`. `status` = `"정상"`/`"부분 정상"`, `warnings[]` = `["DXY 지연"]` 같은 짧은 사유. `rows[]` = `{ label, value, chg, dir:"up"|"down"|"flat" }`, `summary[]` = 짧은 문장 배열(권장 3줄). 없으면 카드가 숨겨집니다. |
+| `marketArchive` | array | `[{ date, session, asOf, status, warnings[], rows[], summary[] }]` — 일자별 브리핑(최신 날짜가 앞). 카드 위 날짜 칩으로 전환해 봅니다. 없으면 `marketBrief` 한 장만 표시합니다. |
 | `decisions` | array | `{ id, title, detail, due:"YYYY-MM-DD"\|null, tag }` — 위에서부터 결재함 카드에 표시. `due`는 `D-18` 칩으로 계산됩니다. |
 | `timeline` | array | `{ id, label, range, items[]{ date, text, state:"done"|"live"|"wait"|"key", flag? } }` — 시간축 그룹(예: 이번 주 / 12월 마감 / 출국 직전). |
 
@@ -55,7 +57,7 @@
 
 ### 갱신 규칙 (자동 갱신용)
 
-1. `marketBrief`만 바꿀 때: `asOf`, `generatedAt`, `rows`, `summary`를 새 값으로 교체하고 `updatedAt`도 함께 갱신합니다. `decisions`·`timeline`·`parts`는 건드리지 않습니다.
+1. `marketBrief`만 바꿀 때: `date`, `asOf`, `generatedAt`, `status`, `warnings`, `rows`, `summary`를 새 값으로 교체하고 `updatedAt`도 함께 갱신합니다. 같은 날 항목을 `marketArchive` 맨 앞에도 넣고 오래된 항목(5~10일 초과)을 정리합니다. `decisions`·`timeline`·`parts`는 건드리지 않습니다.
 2. `decisions`에서 처리된 안건은 배열에서 빼면 카드가 자동으로 줄어듭니다. 3건이 비면 카드가 숨겨집니다.
 3. `timeline` 항목의 `state`는 `done`/`live`/`wait`/`key` 중 하나만 씁니다.
 4. `parts[].checklist`의 `done`만 바꾸면 진행률(%)과 `n/m 완료`가 자동 계산됩니다. 임의의 `progress` 숫자는 쓰지 않습니다.
