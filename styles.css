@@ -783,6 +783,84 @@ em { font-style: normal; }
 }
 
 /* ── 시장 요약 ── */
+.market-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.1px;
+  white-space: nowrap;
+}
+
+.market-badge.is-ok {
+  background: var(--green-soft);
+  color: #127a48;
+}
+
+.market-badge.is-partial {
+  background: #fdf0e2;
+  color: #a2540c;
+}
+
+.market-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.market-day {
+  position: relative;
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 15px;
+  background: #f2f3f6;
+  color: #59616f;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-day:hover {
+  background: #e8ebf0;
+}
+
+.market-day.is-active {
+  background: var(--navy);
+  color: #fff;
+}
+
+.market-day.is-warn::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.market-day.is-active.is-warn::after {
+  background: #ffc48a;
+}
+
+.market-warn {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fdf6ee;
+  color: #a2540c;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+}
+
 .market-rows {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1096,6 +1174,8 @@ em { font-style: normal; }
   .dday-num { font-size: 16px; }
   .dday-label { font-size: 11.5px; }
   .market-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .market-days { gap: 7px; }
+  .market-day { padding: 8px 13px; font-size: 13px; }
   .timeline { grid-template-columns: minmax(0, 1fr); }
   .decisions-card { padding-left: 20px; }
   .dec-body strong { font-size: 17px; }

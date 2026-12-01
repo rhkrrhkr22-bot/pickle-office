@@ -64,9 +64,12 @@
 
       <div class="card market-card" id="marketCard" hidden>
         <div class="card-top">
-          <span class="chip chip-blue">📈 오늘의 시장 요약</span>
+          <span class="chip chip-blue" id="marketChip">📈 오늘의 시장 요약</span>
+          <span class="market-badge" id="marketStatus" hidden>—</span>
           <span class="muted" id="marketAsOf">—</span>
         </div>
+        <div class="market-days" id="marketDays" role="group" aria-label="브리핑 날짜 선택"></div>
+        <p class="market-warn" id="marketWarn" hidden></p>
         <div class="market-rows" id="marketRows"></div>
         <ul class="market-summary" id="marketSummary"></ul>
         <p class="notice" id="marketNote"></p>

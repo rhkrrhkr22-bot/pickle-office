@@ -281,7 +281,10 @@
     $("decisionCount").textContent = arr.length + "건 대기";
   }
 
-  /* ───────────────── 오늘의 시장 요약 ───────────────── */
+  /* ───────────────── 오늘의 시장 요약 (일자별 전환) ───────────────── */
+  var WEEK_KR = ["일", "월", "화", "수", "목", "금", "토"];
+  var marketPick = null;      // 사용자가 고른 날짜(YYYY-MM-DD). 없으면 최신 날짜.
+
   function dirClass(row) {
     var dir = row.dir ? String(row.dir) : "";
     if (dir === "up" || dir === "down" || dir === "flat") return dir;
@@ -291,21 +294,111 @@
     return "flat";
   }
 
+  function entryDate(e) {
+    if (!e) return "";
+    if (e.date) return String(e.date);
+    var m = String(e.session || "").match(/^\d{4}-\d{2}-\d{2}/);   // 예전 status.json 호환
+    return m ? m[0] : "";
+  }
+
+  function dayLabel(iso) {
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return iso || "—";
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Number(m[2]) + "/" + Number(m[3]) + "(" + WEEK_KR[d.getDay()] + ")";
+  }
+
+  function marketEntries() {
+    var out = [], seen = {};
+    function push(e) {
+      if (!e || !Array.isArray(e.rows) || !e.rows.length) return;
+      var key = entryDate(e) || ("_" + out.length);
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(e);
+    }
+    push(state.data.marketBrief);
+    (state.data.marketArchive || []).forEach(push);
+    out.sort(function (a, b) {
+      var da = entryDate(a), db = entryDate(b);
+      if (da === db) return 0;
+      return da < db ? 1 : -1;      // 최신 날짜가 앞
+    });
+    return out;
+  }
+
+  function isNormal(entry) {
+    var st = entry && entry.status ? String(entry.status) : "";
+    return !st || st === "정상";
+  }
+
   function renderMarket() {
     var card = $("marketCard");
-    var mb = state.data.marketBrief;
-    var rows = mb && Array.isArray(mb.rows) ? mb.rows : [];
-    if (!rows.length) {
+    var entries = marketEntries();
+    if (!entries.length) {
       card.hidden = true;
       return;
     }
     card.hidden = false;
 
-    $("marketAsOf").textContent = mb.asOf || "—";
+    var current = null;
+    entries.forEach(function (e) { if (entryDate(e) === marketPick) current = e; });
+    if (!current) current = entries[0];
+    var today = entryDate(entries[0]);
+
+    // 제목·상태 배지
+    $("marketChip").textContent = entryDate(current) && entryDate(current) !== today
+      ? "📈 " + dayLabel(entryDate(current)) + " 시장 요약"
+      : "📈 오늘의 시장 요약";
+    var badge = $("marketStatus");
+    if (current.status) {
+      badge.hidden = false;
+      badge.textContent = current.status;
+      badge.className = "market-badge " + (isNormal(current) ? "is-ok" : "is-partial");
+    } else {
+      badge.hidden = true;
+    }
+    $("marketAsOf").textContent = current.asOf || "—";
+
+    // 날짜 선택 칩 (2일 이상일 때만)
+    var days = $("marketDays");
+    days.innerHTML = "";
+    if (entries.length > 1) {
+      days.hidden = false;
+      entries.forEach(function (e) {
+        var iso = entryDate(e);
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "market-day"
+          + (e === current ? " is-active" : "")
+          + (isNormal(e) ? "" : " is-warn");
+        b.textContent = dayLabel(iso) + (iso === today ? " · 오늘" : "");
+        b.setAttribute("aria-pressed", e === current ? "true" : "false");
+        b.setAttribute("title", iso + " 브리핑" + (e.status ? " · " + e.status : ""));
+        b.addEventListener("click", function () {
+          marketPick = iso;
+          renderMarket();
+        });
+        days.appendChild(b);
+      });
+    } else {
+      days.hidden = true;
+    }
+
+    // 경고(지연·결측) — 상태가 부분 정상일 때만
+    var warn = $("marketWarn");
+    var warnings = Array.isArray(current.warnings) ? current.warnings : [];
+    if (warnings.length) {
+      warn.hidden = false;
+      warn.textContent = "주의 — " + warnings.join(" · ");
+    } else {
+      warn.hidden = true;
+      warn.textContent = "";
+    }
 
     var box = $("marketRows");
     box.innerHTML = "";
-    rows.forEach(function (row) {
+    (current.rows || []).forEach(function (row) {
       var item = el("div", "market-item");
       item.appendChild(el("span", null, row.label || ""));
       item.appendChild(el("b", null, row.value || "—"));
@@ -316,15 +409,15 @@
 
     var sum = $("marketSummary");
     sum.innerHTML = "";
-    (mb.summary || []).forEach(function (text) {
+    (current.summary || []).forEach(function (text) {
       sum.appendChild(el("li", null, text));
     });
-    sum.hidden = !(mb.summary && mb.summary.length);
+    sum.hidden = !(current.summary && current.summary.length);
 
     var meta = [];
-    if (mb.session) meta.push("기준 세션 " + mb.session);
-    if (mb.source) meta.push(mb.source);
-    if (mb.disclaimer) meta.push(mb.disclaimer);
+    if (current.session) meta.push("기준 세션 " + current.session);
+    if (current.source) meta.push(current.source);
+    if (current.disclaimer) meta.push(current.disclaimer);
     $("marketNote").textContent = meta.join(" · ");
   }
 
