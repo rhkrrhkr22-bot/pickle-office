@@ -835,11 +835,15 @@ em { font-style: normal; }
   color: #fff;
 }
 
+.market-day.is-warn {
+  padding-right: 25px;
+}
+
 .market-day.is-warn::after {
   content: "";
   position: absolute;
-  top: 7px;
-  right: 7px;
+  top: 8px;
+  right: 9px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
