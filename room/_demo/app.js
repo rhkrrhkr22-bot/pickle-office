@@ -162,6 +162,8 @@
     var configured = Boolean(BASE && CLIENT_ID);
     if (el.configHint) el.configHint.hidden = configured;
     if (!configured) return;
+    // 로그아웃 뒤 다시 그릴 때 버튼이 중복되지 않게 비운다.
+    if (el.gsi) el.gsi.innerHTML = '';
 
     var waited = 0;
     var ticker = window.setInterval(function () {
@@ -236,6 +238,8 @@
     if (message) showLoginError(message);
     setSyncNote('');
     setStatusDot('');
+    // 세션만 있던 채로 시작한 경우에도 로그아웃 후 다시 로그인할 수 있게 한다.
+    initLogin();
   }
 
   function enterRoom() {
