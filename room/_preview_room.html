@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>미리보기 · 에이전트 채팅방</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <section class="view room-view">
+      <header class="room-header">
+        <div class="room-title"><span class="room-mark">🤖</span><span>AI 비서실</span><span class="status-dot is-ok"></span></div>
+        <div class="header-actions"><span class="sync-note">채팅방 16:44 동기화</span><button type="button" class="ghost-btn">로그아웃</button></div>
+      </header>
+      <nav class="tabs">
+        <button type="button" class="tab">비서실 지시</button>
+        <button type="button" class="tab is-active">에이전트 채팅방</button>
+      </nav>
+      <main class="tab-body">
+        <section class="tab-panel is-active">
+          <div class="chat-list">
+            <div class="msg me">
+              <div class="msg-meta"><span class="badge">회의 1/4</span><span class="time">16:42</span></div>
+              <div class="bubble bubble-me">노후도와 방 크기를 우선할까, 공용시설을 우선할까?</div>
+            </div>
+            <div class="msg agent muse">
+              <div class="msg-meta"><span class="speaker">메타 뮤즈</span><span class="badge">회의 1/4</span><span class="time">16:43</span></div>
+              <div class="bubble bubble-muse">노후도와 방 크기를 먼저 보는 쪽이 좋습니다. 관리비와 냉난방 효율이 실제 생활비를 좌우하기 때문입니다.</div>
+            </div>
+            <div class="relay-line"><span>🤝 회의 2/4 · 피클AI에게 전달 완료</span></div>
+            <div class="msg agent pickle">
+              <div class="msg-meta"><span class="speaker">피클AI</span><span class="badge">회의 2/4</span><span class="time">16:44</span></div>
+              <div class="bubble bubble-pickle">동의합니다. 다만 후보 5곳 중 2곳은 면적 기준을 이미 넘습니다. 그 둘은 공용시설을 비교 기준으로 삼아도 좋겠습니다.</div>
+            </div>
+            <div class="relay-line"><span>🤝 회의 3/4 · 메타 뮤즈에게 전달 중</span></div>
+          </div>
+        </section>
+      </main>
+    </section>
+  </div>
+</body>
+</html>
