@@ -514,8 +514,8 @@
     if (el.messageInput) {
       el.messageInput.placeholder =
         state.mode === 'meeting'
-          ? '회의 주제를 적어 주세요 (' + state.turns + '턴 자동 회의)'
-          : '비서실에 지시할 내용을 적어 주세요';
+          ? '회의 주제 (' + state.turns + '턴 자동 회의)'
+          : '비서실에 지시할 내용';
     }
   }
 
@@ -667,6 +667,7 @@
     cacheElements();
     restorePrefs();
     bind();
+    autoGrow();
 
     var token = sessionStorage.getItem(TOKEN_KEY) || '';
     if (token) {

@@ -555,6 +555,7 @@ code {
 .message-input {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
   resize: none;
   border: 1px solid var(--line);
   border-radius: 14px;
