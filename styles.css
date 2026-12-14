@@ -1601,3 +1601,18 @@ em { font-style: normal; }
   .act-state { padding: 4px 8px; font-size: 11px; }
   .decisions-card { box-shadow: 0 0 0 2px #fbe4d0, 0 8px 20px rgba(18, 28, 45, .07); }
 }
+
+
+/* ── 오피스 인트로: 한 화면에 더 많이 보이도록 압축 ── */
+.intro-card { padding: 24px 28px 22px; }
+.intro-card h2 { margin-top: 14px; font-size: 27px; }
+.intro-card .sub { margin-top: 8px; font-size: 16.5px; line-height: 1.55; }
+.intro-card .dday-line { margin-top: 10px; font-size: 14px; }
+.intro-card .intro-more { margin-top: 8px; }
+
+@media (max-width: 860px) {
+  .kpi-strip { margin-bottom: 14px; }
+  .intro-card { padding: 20px 20px 18px; }
+  .intro-card h2 { font-size: 22px; }
+  .intro-card .sub { font-size: 15px; }
+}
