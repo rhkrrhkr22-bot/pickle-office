@@ -394,8 +394,11 @@
       meta: [item.time ? item.time + " 기준" : "", stateLabel || ""].filter(Boolean).join(" · "),
       summary: item.summary || "",
       highlights: item.highlights,
+      highlightsTitle: item.highlightsTitle,
       facts: item.facts,
+      factsTitle: item.factsTitle,
       process: item.process,
+      processTitle: item.processTitle,
       footnote: item.footnote || ""
     });
   }
