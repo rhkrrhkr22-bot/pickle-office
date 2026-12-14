@@ -385,6 +385,18 @@
     );
   }
 
+  // 공명이 1회 질문을 [CALL:NABI]/[CALL:MUSE] 로 넘긴 항목.
+  // 내 질문을 다시 그리지 않고 "공명 → 담당" 한 줄만 남긴다.
+  function delegatedLine(item) {
+    var target = SOURCE_NAMES[item.source] || '담당';
+    var verb = item.status === 'pending' ? '에게 넘겨 처리 중' : '에게 넘김';
+    return (
+      '<div class="relay-line" role="note">' +
+      '<span>🔀 공명 → ' + escapeHtml(target) + verb + '</span>' +
+      '</div>'
+    );
+  }
+
   function isNearBottom(node) {
     if (!node) return true;
     return node.scrollHeight - node.scrollTop - node.clientHeight < 90;
@@ -405,13 +417,13 @@
     var stick = isNearBottom(node);
 
     if (!state.deskItems.length) {
-      node.innerHTML = '<p class="empty-state">아직 지시가 없어요. 아래에 한 줄 적으면 피클과 뮤즈가 답합니다.</p>';
+      node.innerHTML = '<p class="empty-state">아직 지시가 없어요. 한 줄 적으면 공명이 먼저 답하고, 필요하면 나비·메타 뮤즈에게 넘깁니다.</p>';
       return;
     }
 
     var html = state.deskItems
       .map(function (item) {
-        var block = myBubble(item);
+        var block = item.delegated_by ? delegatedLine(item) : myBubble(item);
         if (item.reply) {
           block += agentBubble(item);
         } else if (item.status === 'pending') {
@@ -461,14 +473,16 @@
     var stick = isNearBottom(node);
 
     if (!state.roomItems.length) {
-      node.innerHTML = '<p class="empty-state">회의가 시작되면 피클과 뮤즈의 대화가 여기에 쌓입니다.</p>';
+      node.innerHTML = '<p class="empty-state">회의가 시작되면 공명·나비·메타 뮤즈의 대화가 여기에 쌓입니다.</p>';
       return;
     }
 
     var html = state.roomItems
       .map(function (item) {
         var block = '';
-        if (item.turn_index != null && item.turn_index >= 2) {
+        if (item.delegated_by) {
+          block += delegatedLine(item);
+        } else if (item.turn_index != null && item.turn_index >= 2) {
           block += relayLine(item);
         } else {
           block += myBubble(item);
