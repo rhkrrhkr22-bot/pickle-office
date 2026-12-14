@@ -26,10 +26,10 @@
     {
       "id": "nabi",
       "name": "나비",
-      "platform": "피클 · 총괄/수집/실행",
+      "platform": "피클",
       "icon": "🦋",
       "tone": "orange",
-      "role": "수치 수집 · PR 검수/병합 · 일정/생활",
+      "role": "총괄 · 수집 · 실행",
       "duties": [
         "수치 수집",
         "PR 검수·병합",
@@ -43,10 +43,10 @@
     {
       "id": "gongmyeong",
       "name": "공명",
-      "platform": "ChatGPT · 해석/리스크/지시서",
+      "platform": "ChatGPT",
       "icon": "🧠",
       "tone": "blue",
-      "role": "시황 해석 · 반대 리스크 · 참고 요약",
+      "role": "해석 · 리스크 · 지시서",
       "duties": [
         "시황 해석",
         "반대 리스크",
@@ -60,10 +60,10 @@
     {
       "id": "muse",
       "name": "뮤즈",
-      "platform": "Claude · 발표 멘트/회의 보조",
+      "platform": "Claude",
       "icon": "🎭",
       "tone": "violet",
-      "role": "한·영 발표용 멘트 · 회의 양식",
+      "role": "발표 멘트 · 회의 보조",
       "duties": [
         "한·영 발표 멘트",
         "회의 양식"
