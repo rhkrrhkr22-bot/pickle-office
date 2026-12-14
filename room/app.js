@@ -1,8 +1,8 @@
 /**
  * AI 비서실 웹 회의실
  * - Google 로그인 → 24시간 세션 토큰(sessionStorage에만 저장)
- * - 탭 1 비서실 지시: 1회 질문 / 자동 회의(4·6·8턴), 25초 폴링, 화면에 보이면 자동 ack
- * - 탭 2 에이전트 채팅방: 28초마다 피드 동기화, 3인 말풍선
+ * - 탭 1 비서실 지시: 1회 질문 / 자동 회의(3·6·9턴), 25초 폴링, 화면에 보이면 자동 ack
+ * - 탭 2 에이전트 채팅방: 28초마다 피드 동기화, 3인(메타 뮤즈·공명·나비) 말풍선
  */
 (function () {
   'use strict';
@@ -17,13 +17,16 @@
 
   var DESK_POLL_MS = 25000;
   var ROOM_POLL_MS = 28000;
-  var TURN_CHOICES = [4, 6, 8];
+  // 3인 순환(메타 뮤즈 → 공명 → 나비)이라 3의 배수만 둔다.
+  var TURN_CHOICES = [3, 6, 9];
+  var DEFAULT_TURNS = 6;
+  var SOURCE_NAMES = { 'agent-room': '메타 뮤즈', gongmyeong: '공명', pickle: '나비(피클)' };
 
   var state = {
     token: '',
     tab: 'desk',
     mode: 'single',
-    turns: 4,
+    turns: 6,
     deskItems: [],
     roomItems: [],
     ackedIds: new Set(),
@@ -337,15 +340,27 @@
     );
   }
 
-  function agentBubble(item) {
-    var fromPickle = item.source === 'pickle';
+  function speakerName(item) {
     var speaker = String(item.speaker == null ? '' : item.speaker).trim();
-    var name = speaker || (fromPickle ? '나비(피클)' : '메타 뮤즈');
-    var cls = (speaker.indexOf('나비') >= 0 || speaker.indexOf('피클') >= 0 || fromPickle) ? 'pickle' : 'muse';
+    if (speaker) return speaker;
+    return SOURCE_NAMES[item.source] || '메타 뮤즈';
+  }
+
+  function speakerClass(item) {
+    var speaker = String(item.speaker == null ? '' : item.speaker).trim();
+    if (speaker.indexOf('공명') >= 0 || item.source === 'gongmyeong') return 'gongmyeong';
+    if (speaker.indexOf('나비') >= 0 || speaker.indexOf('피클') >= 0 || item.source === 'pickle') return 'pickle';
+    return 'muse';
+  }
+
+  function agentBubble(item) {
+    var cls = speakerClass(item);
+    var name = speakerName(item);
+    var roleTag = cls === 'gongmyeong' ? '<span class="badge badge-gongmyeong">분석</span>' : '';
     var badge = meetingBadge(item);
     return (
       '<div class="msg agent ' + cls + '">' +
-      '<div class="msg-meta"><span class="speaker">' + escapeHtml(name) + '</span>' + badge +
+      '<div class="msg-meta"><span class="speaker">' + escapeHtml(name) + '</span>' + roleTag + badge +
       '<span class="time">' + escapeHtml(timeLabel(item.replied_at || item.created_at)) + '</span></div>' +
       '<div class="bubble bubble-' + cls + '">' + escapeHtml(item.reply || '') + '</div>' +
       '</div>'
@@ -360,7 +375,7 @@
   }
 
   function relayLine(item) {
-    var target = String(item.speaker == null ? '' : item.speaker).trim() || (item.source === 'pickle' ? '나비(피클)' : '메타 뮤즈');
+    var target = speakerName(item);
     var verb = item.status === 'pending' ? '전달 중' : '전달 완료';
     return (
       '<div class="relay-line" role="note">' +
@@ -531,7 +546,7 @@
   }
 
   function setTurns(turns) {
-    var value = TURN_CHOICES.indexOf(Number(turns)) >= 0 ? Number(turns) : 4;
+    var value = TURN_CHOICES.indexOf(Number(turns)) >= 0 ? Number(turns) : DEFAULT_TURNS;
     state.turns = value;
     sessionStorage.setItem(TURNS_KEY, String(value));
     applyModeUI();
@@ -541,7 +556,7 @@
     var savedMode = sessionStorage.getItem(MODE_KEY);
     var savedTurns = Number(sessionStorage.getItem(TURNS_KEY));
     state.mode = savedMode === 'meeting' ? 'meeting' : 'single';
-    state.turns = TURN_CHOICES.indexOf(savedTurns) >= 0 ? savedTurns : 4;
+    state.turns = TURN_CHOICES.indexOf(savedTurns) >= 0 ? savedTurns : DEFAULT_TURNS;
     applyModeUI();
   }
 

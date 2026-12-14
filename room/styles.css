@@ -370,6 +370,16 @@ code {
   color: #6a4fb3;
 }
 
+/* 공명 — 냉철한 분석가. 나비(초록)·메타 뮤즈(보라)와 다른 색으로 구분한다. */
+.msg.agent.gongmyeong .speaker {
+  color: #b45309;
+}
+
+.msg.agent.gongmyeong .speaker::before {
+  content: '◈ ';
+  font-size: 10px;
+}
+
 .badge {
   font-size: 10px;
   font-weight: 700;
@@ -385,6 +395,11 @@ code {
   color: var(--muted);
   font-weight: 600;
   background: #f5f6f8;
+}
+
+.badge-gongmyeong {
+  color: #92400e;
+  background: #fde9d3;
 }
 
 .bubble {
@@ -410,6 +425,12 @@ code {
 
 .bubble-muse {
   background: var(--lavender);
+  border-bottom-left-radius: 6px;
+}
+
+.bubble-gongmyeong {
+  background: #fdf0df;
+  border: 1px solid #f6dcbb;
   border-bottom-left-radius: 6px;
 }
 

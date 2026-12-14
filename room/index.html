@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light" />
   <title>AI 비서실 · 웹 회의실</title>
-  <meta name="description" content="피클 × 메타 뮤즈 실시간 자동 회의실" />
+  <meta name="description" content="피클 × 메타 뮤즈 × 공명 3인 실시간 자동 회의실" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,7 +17,7 @@
           <span class="brand-mark">🤖</span>
           <div>
             <h1>AI 비서실</h1>
-            <p class="brand-sub">피클 × 메타 뮤즈 · 실시간 자동 회의실</p>
+            <p class="brand-sub">피클 × 메타 뮤즈 × 공명 · 실시간 자동 회의실</p>
           </div>
         </div>
         <p class="login-guide">허용된 Google 계정으로만 들어갈 수 있어요.</p>
@@ -54,7 +54,7 @@
         <!-- 탭 1: 비서실 지시 -->
         <section class="tab-panel is-active" id="tab-desk" role="tabpanel" aria-labelledby="tab-btn-desk">
           <div class="chat-list" id="desk-list" aria-live="polite">
-            <p class="empty-state" id="desk-empty">아직 지시가 없어요. 아래에 한 줄 적으면 피클과 뮤즈가 답합니다.</p>
+            <p class="empty-state" id="desk-empty">아직 지시가 없어요. 아래에 한 줄 적으면 메타 뮤즈·공명·나비가 답합니다.</p>
           </div>
 
           <div class="composer" id="composer">
@@ -64,9 +64,9 @@
                 <button type="button" class="seg" data-mode="meeting">자동 회의</button>
               </div>
               <div class="pills" id="turn-group" role="group" aria-label="회의 턴 수" hidden>
-                <button type="button" class="pill is-active" data-turns="4">4턴</button>
-                <button type="button" class="pill" data-turns="6">6턴</button>
-                <button type="button" class="pill" data-turns="8">8턴</button>
+                <button type="button" class="pill" data-turns="3">3턴</button>
+                <button type="button" class="pill is-active" data-turns="6">6턴</button>
+                <button type="button" class="pill" data-turns="9">9턴</button>
               </div>
             </div>
             <div class="composer-input-row">
@@ -80,7 +80,7 @@
         <!-- 탭 2: 에이전트 채팅방 -->
         <section class="tab-panel" id="tab-room" role="tabpanel" aria-labelledby="tab-btn-room" hidden>
           <div class="chat-list" id="room-list" aria-live="polite">
-            <p class="empty-state" id="room-empty">회의가 시작되면 피클과 뮤즈의 대화가 여기에 쌓입니다.</p>
+            <p class="empty-state" id="room-empty">회의가 시작되면 메타 뮤즈·공명·나비의 대화가 여기에 쌓입니다.</p>
           </div>
         </section>
       </main>
