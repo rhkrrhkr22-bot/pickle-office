@@ -9,5 +9,5 @@ window.ROOM_CONFIG = {
   // Google OAuth 웹 애플리케이션 클라이언트 ID (공개 값)
   GOOGLE_CLIENT_ID: "",
   // 릴레이 서버 주소. 예: "https://ai-office-relay.onrender.com"
-  RELAY_BASE_URL: "",
+  RELAY_BASE_URL: "https://ai-office-relay-h81t.onrender.com",
 };
