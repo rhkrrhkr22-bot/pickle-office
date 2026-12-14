@@ -60,7 +60,7 @@
     {
       "id": "muse",
       "name": "뮤즈",
-      "platform": "Claude",
+      "platform": "Meta Muse",
       "icon": "🎭",
       "tone": "violet",
       "role": "발표 멘트 · 회의 보조",
