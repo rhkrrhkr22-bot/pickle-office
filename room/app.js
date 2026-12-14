@@ -572,6 +572,29 @@
     el.sendBtn.disabled = state.busy || !el.messageInput.value.trim();
   }
 
+  var FAST_POLL_STEPS = 8;
+  var FAST_POLL_MS = 1200;
+
+  function sleep(ms) {
+    return new Promise(function (resolve) {
+      window.setTimeout(resolve, ms);
+    });
+  }
+
+  // 공명 자동응답처럼 몇 초 안에 답이 오는 항목만 짧은 간격으로 몇 번 더 확인한다.
+  async function waitForDeskReply(itemId) {
+    if (!itemId) return;
+    for (var i = 0; i < FAST_POLL_STEPS; i += 1) {
+      if (document.hidden) return;
+      await sleep(FAST_POLL_MS);
+      await pollDesk();
+      var found = state.deskItems.filter(function (row) {
+        return row.id === itemId;
+      })[0];
+      if (found && found.reply) return;
+    }
+  }
+
   async function sendMessage() {
     if (!el.messageInput || state.busy) return;
     var message = el.messageInput.value.trim();
@@ -582,15 +605,24 @@
     updateSendState();
     el.sendBtn.textContent = '보내는 중';
     try {
-      await api('/api/muse-chat/send', {
+      var sent = await api('/api/muse-chat/send', {
         method: 'POST',
         body: { message: message, meeting_turns: meetingTurns },
       });
+      var sentItem = (sent && sent.item) || {};
+      var autoAnswered = Boolean(sent && sent.gongmyeong_auto);
       el.messageInput.value = '';
       autoGrow();
       await pollDesk();
       scrollToBottom(el.deskList, true);
-      toast(meetingTurns > 1 ? '자동 회의 ' + meetingTurns + '턴을 시작했어요' : '지시를 보냈어요');
+      toast(
+        meetingTurns > 1
+          ? '자동 회의 ' + meetingTurns + '턴을 시작했어요'
+          : autoAnswered
+            ? '공명에게 물었어요 — 곧 답해요'
+            : '지시를 보냈어요'
+      );
+      if (autoAnswered) waitForDeskReply(sentItem.id);
       if (meetingTurns > 1) syncRoom();
     } catch (error) {
       if (error instanceof AuthError) return;
