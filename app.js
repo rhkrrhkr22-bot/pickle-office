@@ -169,6 +169,20 @@
     });
   }
 
+  /* 굵게(**)만 허용하는 아주 좁은 서식. 나머지는 전부 텍스트로 넣는다. */
+  function richText(text) {
+    var frag = document.createDocumentFragment();
+    String(text === undefined || text === null ? "" : text)
+      .split(/(\*\*[^*]+\*\*)/g)
+      .forEach(function (part) {
+        if (!part) return;
+        var m = part.match(/^\*\*([^*]+)\*\*$/);
+        if (m) frag.appendChild(el("strong", null, m[1]));
+        else frag.appendChild(document.createTextNode(part));
+      });
+    return frag;
+  }
+
   /* ───────────────── 날짜 · 진행률 계산 ───────────────── */
   var DAY_MS = 86400000;
 
@@ -315,6 +329,8 @@
 
       if (m.role) art.appendChild(el("p", "member-role", m.role));
 
+      if (m.statusNote) art.appendChild(el("p", "member-note", m.statusNote));
+
       var tags = el("div", "member-tags");
       (m.duties || []).forEach(function (t) { tags.appendChild(el("span", null, t)); });
       if (!(m.duties || []).length) tags.hidden = true;
@@ -330,6 +346,23 @@
       });
       art.appendChild(rows);
 
+      if (Array.isArray(m.log) && m.log.length) {
+        var more = el("button", "member-more", "오늘 진행 기록 보기");
+        more.type = "button";
+        more.setAttribute("aria-haspopup", "dialog");
+        more.addEventListener("click", function () {
+          openSheet({
+            kind: m.name + " · 오늘",
+            title: m.name + " 오늘 진행 기록",
+            meta: [m.platform, m.role, m.status].filter(Boolean).join(" · "),
+            summary: m.logSummary || "",
+            process: m.log,
+            footnote: "공개해도 되는 진행 기록만 싣습니다. 작업 원문은 공개 저장소에 두지 않습니다."
+          });
+        });
+        art.appendChild(more);
+      }
+
       box.appendChild(art);
     });
 
@@ -337,6 +370,36 @@
   }
 
   /* ───────────────── 오늘의 결과물 · 수행 중인 업무 ───────────────── */
+  // 상세 블록(요약·핵심·수치·과정·각주)이 하나라도 있으면 항목을 누를 수 있게 한다.
+  function detailParts(item) {
+    item = item || {};
+    return {
+      summary: typeof item.summary === "string" ? item.summary : "",
+      highlights: Array.isArray(item.highlights) ? item.highlights : [],
+      facts: Array.isArray(item.facts) ? item.facts : [],
+      process: Array.isArray(item.process) ? item.process : [],
+      footnote: typeof item.footnote === "string" ? item.footnote : ""
+    };
+  }
+
+  function hasDetail(item) {
+    var p = detailParts(item);
+    return !!(p.summary || p.highlights.length || p.facts.length || p.process.length || p.footnote);
+  }
+
+  function openItemSheet(item, kind, stateLabel) {
+    openSheet({
+      kind: kind,
+      title: item.title || "상세 보기",
+      meta: [item.time ? item.time + " 기준" : "", stateLabel || ""].filter(Boolean).join(" · "),
+      summary: item.summary || "",
+      highlights: item.highlights,
+      facts: item.facts,
+      process: item.process,
+      footnote: item.footnote || ""
+    });
+  }
+
   function renderOutputs() {
     var card = $("outputsCard");
     var list = $("outputsList");
@@ -350,16 +413,38 @@
 
     arr.forEach(function (o) {
       var li = el("li", "out-item");
-      li.appendChild(el("time", "out-time", o.time || "—"));
-
-      var body = el("div", "out-body");
-      var titleRow = el("div", "out-title");
-      titleRow.appendChild(el("strong", null, o.title || ""));
       var st = o.state || "done";
-      titleRow.appendChild(el("em", "out-state is-" + st, o.stateLabel || STATE_WORD[st] || "완료"));
+      var stateLabel = o.stateLabel || STATE_WORD[st] || "완료";
+      var openable = hasDetail(o);
+
+      var node;
+      if (openable) {
+        node = document.createElement("button");
+        node.type = "button";
+        node.className = "out-hit";
+        node.setAttribute("aria-haspopup", "dialog");
+        node.setAttribute("aria-label", (o.title || "결과물") + " 상세 보기 — " + (o.detail || stateLabel));
+        node.addEventListener("click", function () { openItemSheet(o, "결과물", stateLabel); });
+      } else {
+        node = el("span", "out-hit is-static");
+      }
+
+      node.appendChild(el("span", "out-time", o.time || "—"));
+
+      var body = el("span", "out-body");
+      var titleRow = el("span", "out-title");
+      titleRow.appendChild(el("strong", null, o.title || ""));
+      titleRow.appendChild(el("em", "out-state is-" + st, stateLabel));
       body.appendChild(titleRow);
       if (o.detail) body.appendChild(el("span", "out-detail", o.detail));
-      li.appendChild(body);
+      if (openable) {
+        var more = el("span", "out-more");
+        more.appendChild(document.createTextNode("자세히 보기"));
+        more.appendChild(el("span", "out-caret", "›"));
+        body.appendChild(more);
+      }
+      node.appendChild(body);
+      li.appendChild(node);
       list.appendChild(li);
     });
 
@@ -380,17 +465,149 @@
     arr.forEach(function (t) {
       var li = el("li", "act-item");
       var st = t.state || "wait";
-      li.appendChild(el("em", "act-state is-" + st, t.stateLabel || STATE_WORD[st] || "대기"));
+      var stateLabel = t.stateLabel || STATE_WORD[st] || "대기";
+      li.appendChild(el("em", "act-state is-" + st, stateLabel));
 
       var body = el("div", "act-body");
       body.appendChild(el("strong", null, t.title || ""));
       if (t.detail) body.appendChild(el("span", "act-detail", t.detail));
+
+      if (hasDetail(t)) {
+        var more = el("button", "member-more", "자세히 보기");
+        more.type = "button";
+        more.setAttribute("aria-haspopup", "dialog");
+        more.setAttribute("aria-label", (t.title || "업무") + " 상세 보기");
+        more.addEventListener("click", function () { openItemSheet(t, "수행 중", stateLabel); });
+        body.appendChild(more);
+      }
       li.appendChild(body);
       list.appendChild(li);
     });
 
     $("activeCount").textContent = arr.length + "건";
   }
+
+  /* ───────────────── 상세 시트 ───────────────── */
+  var sheetWrap = $("detailSheet");
+  var sheetPanel = $("sheetPanel");
+  var sheetBody = $("sheetBody");
+  var sheetReturnFocus = null;
+
+  function factDir(note) {
+    var s = String(note || "").replace(/\s/g, "");
+    if (/^[-−]/.test(s)) return "is-down";
+    if (/^\+/.test(s)) return "is-up";
+    return "";
+  }
+
+  function sheetBlock(title) {
+    var box = el("section", "sheet-block");
+    if (title) box.appendChild(el("h4", "sheet-block-head", title));
+    return box;
+  }
+
+  function openSheet(cfg) {
+    cfg = cfg || {};
+    $("sheetKind").textContent = cfg.kind || "상세";
+    $("sheetTitle").textContent = cfg.title || "상세 보기";
+    $("sheetMeta").textContent = cfg.meta || "";
+    $("sheetMeta").hidden = !cfg.meta;
+
+    sheetBody.innerHTML = "";
+
+    var sum = el("p", "sheet-summary");
+    sum.id = "sheetSummary";
+    if (cfg.summary) sum.appendChild(richText(cfg.summary));
+    else sum.hidden = true;
+    sheetBody.appendChild(sum);
+
+    var facts = Array.isArray(cfg.facts) ? cfg.facts : [];
+    if (facts.length) {
+      var factBox = sheetBlock(cfg.factsTitle || "숫자");
+      var grid = el("div", "sheet-facts");
+      facts.forEach(function (f) {
+        var row = el("div", "fact");
+        row.appendChild(el("span", "fact-label", f.label || ""));
+        row.appendChild(el("span", "fact-value", f.value || "—"));
+        var note = el("i", "fact-note " + factDir(f.note), f.note || "");
+        row.appendChild(note);
+        grid.appendChild(row);
+      });
+      factBox.appendChild(grid);
+      sheetBody.appendChild(factBox);
+    }
+
+    var highlights = Array.isArray(cfg.highlights) ? cfg.highlights : [];
+    if (highlights.length) {
+      var hlBox = sheetBlock(cfg.highlightsTitle || "핵심");
+      var ul = el("ul", "sheet-list");
+      highlights.forEach(function (text) {
+        var li = el("li");
+        li.appendChild(richText(text));
+        ul.appendChild(li);
+      });
+      hlBox.appendChild(ul);
+      sheetBody.appendChild(hlBox);
+    }
+
+    var process = Array.isArray(cfg.process) ? cfg.process : [];
+    if (process.length) {
+      var prBox = sheetBlock(cfg.processTitle || "진행 과정");
+      var ol = el("ol", "sheet-steps");
+      process.forEach(function (p) {
+        var li = el("li");
+        li.appendChild(el("span", "step-at", p.at || ""));
+        var body = el("div", "step-body");
+        if (p.who) body.appendChild(el("span", "step-who", p.who));
+        var what = el("p", "step-what");
+        what.appendChild(richText(p.what || ""));
+        body.appendChild(what);
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      prBox.appendChild(ol);
+      sheetBody.appendChild(prBox);
+    }
+
+    if (cfg.footnote) {
+      var note = el("p", "sheet-note");
+      note.appendChild(richText(cfg.footnote));
+      sheetBody.appendChild(note);
+    }
+
+    sheetReturnFocus = document.activeElement;
+    sheetWrap.hidden = false;
+    document.body.classList.add("is-sheet-open");
+    sheetPanel.scrollTop = 0;
+    $("sheetClose").focus({ preventScroll: true });
+  }
+
+  function closeSheet() {
+    if (sheetWrap.hidden) return;
+    sheetWrap.hidden = true;
+    document.body.classList.remove("is-sheet-open");
+    sheetBody.innerHTML = "";
+    if (sheetReturnFocus && sheetReturnFocus.focus) {
+      try { sheetReturnFocus.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+    }
+    sheetReturnFocus = null;
+  }
+
+  $("sheetClose").addEventListener("click", closeSheet);
+  $("sheetVeil").addEventListener("click", closeSheet);
+
+  document.addEventListener("keydown", function (e) {
+    if (sheetWrap.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); closeSheet(); return; }
+    if (e.key !== "Tab") return;
+    // 시트 밖으로 포커스가 새지 않게 한다.
+    var focusable = sheetPanel.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+    if (!focusable.length) { e.preventDefault(); sheetPanel.focus(); return; }
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   /* ───────────────── 내 결재함 ───────────────── */
   function renderDecisions() {

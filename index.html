@@ -10,7 +10,7 @@
 <meta property="og:description" content="나비·공명·뮤즈 3인이 함께 움직이는 합동 비서실 — 출국 D-Day, 오늘의 결과물, 수행 중인 업무, 결재함" />
 <meta property="og:image" content="https://rhkrrhkr22-bot.github.io/pickle-office/assets/office-map.jpg" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231b2432'/%3E%3Ctext x='32' y='43' font-family='sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E3%84%B4.%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261214c" />
+<link rel="stylesheet" href="styles.css?v=20261214d" />
 </head>
 <body>
 <div class="page">
@@ -268,8 +268,25 @@
   </footer>
 </div>
 
+<!-- 결과물·구성원 상세 보기 시트 -->
+<div class="sheet-wrap" id="detailSheet" hidden>
+  <div class="sheet-veil" id="sheetVeil" aria-hidden="true"></div>
+  <div class="sheet" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-describedby="sheetSummary" tabindex="-1">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-head-text">
+        <span class="chip chip-green" id="sheetKind">결과물</span>
+        <h3 id="sheetTitle">상세 보기</h3>
+        <p class="sheet-meta" id="sheetMeta"></p>
+      </div>
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="상세 보기 닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
 <noscript><p class="noscript">이 페이지는 자바스크립트로 현황을 불러옵니다. 스크립트를 켜면 가동 현황이 보여요.</p></noscript>
 
-<script src="app.js?v=20261214c"></script>
+<script src="app.js?v=20261214d"></script>
 </body>
 </html>
