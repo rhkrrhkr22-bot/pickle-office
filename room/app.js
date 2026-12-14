@@ -339,12 +339,13 @@
 
   function agentBubble(item) {
     var fromPickle = item.source === 'pickle';
-    var name = fromPickle ? '피클AI' : '메타 뮤즈';
-    var cls = fromPickle ? 'pickle' : 'muse';
+    var speaker = String(item.speaker == null ? '' : item.speaker).trim();
+    var name = speaker || (fromPickle ? '나비(피클)' : '메타 뮤즈');
+    var cls = (speaker.indexOf('나비') >= 0 || speaker.indexOf('피클') >= 0 || fromPickle) ? 'pickle' : 'muse';
     var badge = meetingBadge(item);
     return (
       '<div class="msg agent ' + cls + '">' +
-      '<div class="msg-meta"><span class="speaker">' + name + '</span>' + badge +
+      '<div class="msg-meta"><span class="speaker">' + escapeHtml(name) + '</span>' + badge +
       '<span class="time">' + escapeHtml(timeLabel(item.replied_at || item.created_at)) + '</span></div>' +
       '<div class="bubble bubble-' + cls + '">' + escapeHtml(item.reply || '') + '</div>' +
       '</div>'
@@ -359,12 +360,12 @@
   }
 
   function relayLine(item) {
-    var target = item.source === 'pickle' ? '피클AI' : '메타 뮤즈';
+    var target = String(item.speaker == null ? '' : item.speaker).trim() || (item.source === 'pickle' ? '나비(피클)' : '메타 뮤즈');
     var verb = item.status === 'pending' ? '전달 중' : '전달 완료';
     return (
       '<div class="relay-line" role="note">' +
       '<span>🤝 회의 ' + (item.turn_index || '') + '/' + (item.max_turns || '') +
-      ' · ' + target + '에게 ' + verb + '</span>' +
+      ' · ' + escapeHtml(target) + '에게 ' + verb + '</span>' +
       '</div>'
     );
   }
