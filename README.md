@@ -14,7 +14,7 @@
 
 ## 기능
 
-- **오피스** — 📋 내 결재함(결정만 남은 안건) → 오피스 인트로(D-Day) → 📈 오늘의 시장 요약 → 지도 위 6개 핀(대회의실·지휘실·런던 준비·일정·메일·문서실·라운지)과 상세 카드. `모션 ON` 버튼으로 핀의 부유 모션을 켜고 끌 수 있어요.
+- **오피스** — 상단 KPI 요약 바(출국 D-Day · 결재 대기 · 오늘 마감 · 오늘 결과물) → 오피스 인트로(짧은 요약, 긴 메모는 접기) → 👥 합동 비서실 3인 보드(나비·공명·뮤즈) → 📦 오늘의 결과물 / ⚡ 수행 중인 업무 → 📋 내 결재함(결정만 남은 안건) → 📈 오늘의 시장 요약 → 지도 위 6개 핀(대회의실·지휘실·런던 준비·일정·메일·문서실·라운지)과 상세 카드. `모션 ON` 버튼으로 핀의 부유 모션을 켜고 끌 수 있어요.
 - **회의실** — 회의실 사용 현황과 이번 주 안건
 - **작업실** — 4개 파트의 오늘 작업과 체크리스트 진도
 - **시장 요약** — 날짜 칩(최근 2일 이상)과 상태 배지(정상 / 부분 정상)로 지난 브리핑을 전환해 봅니다.
@@ -31,8 +31,12 @@
 | `schema` | number | 현재 `3` |
 | `updatedAt` | ISO8601(+09:00) | 마지막 갱신 시각 |
 | `dday` | object | `{ label, date:"YYYY-MM-DD", route }` — 남은 일수는 클라이언트가 계산 |
-| `overall` | object | `{ state, activeParts, totalParts, headline, summary }` |
+| `overall` | object | `{ state, activeParts, totalParts, headline, summaryShort, summary }` — `summaryShort`(2~3줄)를 첫 화면에 보이고, 긴 `summary`는 `전체 메모 보기` 안에 접어 둡니다. `summaryShort`가 없으면 `summary`를 그대로 씁니다. |
 | `stats` | object | `{ completed, running, waiting, note }` — 화면은 `tasks` 배열에서 다시 세므로 참고값 |
+| `todayDeadline` | object \| null | `{ time:"HH:MM", label }` — 상단 KPI `오늘 마감` 칸. 없으면 `없음`으로 표시됩니다. |
+| `team` | array | `{ id, name, platform, icon, tone:"orange"\|blue\|violet\|green", role, duties[], status, statusState:"live"\|wait\|hold"\|done, recent, next }` — 합동 비서실 3인 보드(나비·공명·뮤즈). 없으면 카드가 숨겨집니다. |
+| `dailyOutputs` | array | `{ time:"HH:MM", state:"done"\|live", stateLabel, title, detail }` — 오늘 나온 결과물 피드(KPI `오늘 결과물` 칸도 이 배열의 완료 건수를 셉니다). |
+| `activeTasks` | array | `{ state:"live"\|hold"\|wait", stateLabel:"보완 중"\|…, title, detail }` — 현재 수행 중인 업무. |
 
 새 블록 3개
 
@@ -57,12 +61,13 @@
 
 ### 갱신 규칙 (자동 갱신용)
 
-1. `marketBrief`만 바꿀 때: `date`, `asOf`, `generatedAt`, `status`, `warnings`, `rows`, `summary`를 새 값으로 교체하고 `updatedAt`도 함께 갱신합니다. 같은 날 항목을 `marketArchive` 맨 앞에도 넣고 오래된 항목(5~10일 초과)을 정리합니다. `decisions`·`timeline`·`parts`는 건드리지 않습니다.
-2. `decisions`에서 처리된 안건은 배열에서 빼면 카드가 자동으로 줄어듭니다. 3건이 비면 카드가 숨겨집니다.
-3. `timeline` 항목의 `state`는 `done`/`live`/`wait`/`key` 중 하나만 씁니다.
-4. `parts[].checklist`의 `done`만 바꾸면 진행률(%)과 `n/m 완료`가 자동 계산됩니다. 임의의 `progress` 숫자는 쓰지 않습니다.
-5. `tasks`를 바꾸면 현황의 완료·진행·대기 숫자가 자동으로 따라갑니다.
-6. 어떤 블록이 없거나 비어도 페이지는 그 카드만 숨기고 나머지는 정상 표시합니다.
+1. 아침 브리핑 요약을 매일 갱신할 때는 `team[].recent`·`team[].next`, `dailyOutputs`, `activeTasks`, `todayDeadline`, `overall.summaryShort`도 함께 손봅니다(공개 저장소이므로 실명·회사명·금액·거래소/종목명은 일반 표현으로).
+2. `marketBrief`만 바꿀 때: `date`, `asOf`, `generatedAt`, `status`, `warnings`, `rows`, `summary`를 새 값으로 교체하고 `updatedAt`도 함께 갱신합니다. 같은 날 항목을 `marketArchive` 맨 앞에도 넣고 오래된 항목(5~10일 초과)을 정리합니다. `decisions`·`timeline`·`parts`는 건드리지 않습니다.
+3. `decisions`에서 처리된 안건은 배열에서 빼면 카드가 자동으로 줄어듭니다. 3건이 비면 카드가 숨겨집니다.
+4. `timeline` 항목의 `state`는 `done`/`live`/`wait`/`key` 중 하나만 씁니다.
+5. `parts[].checklist`의 `done`만 바꾸면 진행률(%)과 `n/m 완료`가 자동 계산됩니다. 임의의 `progress` 숫자는 쓰지 않습니다.
+6. `tasks`를 바꾸면 현황의 완료·진행·대기 숫자가 자동으로 따라갑니다.
+7. 어떤 블록이 없거나 비어도 페이지는 그 카드만 숨기고 나머지는 정상 표시합니다.
 
 ## 배포
 

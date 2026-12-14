@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#eef0f3" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nabi Office · 나비 본부" />
-<meta property="og:description" content="4개 파트가 함께 움직이는 합동 비서실 — 출국 D-Day, 오늘의 시장 요약, 결재함" />
+<meta property="og:description" content="나비·공명·뮤즈 3인이 함께 움직이는 합동 비서실 — 출국 D-Day, 오늘의 결과물, 수행 중인 업무, 결재함" />
 <meta property="og:image" content="https://rhkrrhkr22-bot.github.io/pickle-office/assets/office-map.jpg" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231b2432'/%3E%3Ctext x='32' y='43' font-family='sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E3%84%B4.%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261201b" />
+<link rel="stylesheet" href="styles.css?v=20261214a" />
 </head>
 <body>
 <div class="page">
@@ -46,22 +46,82 @@
   <main>
     <!-- 오피스 -->
     <section class="panel is-active" id="panel-office" role="tabpanel" aria-labelledby="tab-office" data-panel="office">
-      <div class="card decisions-card" id="decisionsCard" hidden>
-        <div class="card-top">
-          <span class="chip chip-accent">📋 내 결재함</span>
-          <span class="muted" id="decisionCount">—</span>
+
+      <!-- ① 상단 KPI 요약 바 -->
+      <div class="kpi-strip" id="kpiStrip" aria-label="한눈에 보기">
+        <div class="kpi kpi-navy">
+          <span class="kpi-label">런던 출국</span>
+          <b class="kpi-num" id="kpiDday">D—</b>
+          <span class="kpi-sub" id="kpiDdaySub">—</span>
         </div>
-        <p class="decisions-sub" id="decisionsSub">제 쪽에서 더 진행할 수 없고, 결정만 남은 안건이에요.</p>
-        <ul class="decisions" id="decisionList"></ul>
+        <div class="kpi kpi-amber">
+          <span class="kpi-label">결재 대기</span>
+          <b class="kpi-num" id="kpiDecision">—</b>
+          <span class="kpi-sub" id="kpiDecisionSub">결정만 남은 안건</span>
+        </div>
+        <div class="kpi kpi-red">
+          <span class="kpi-label">오늘 마감</span>
+          <b class="kpi-num" id="kpiDeadline">—</b>
+          <span class="kpi-sub" id="kpiDeadlineSub">—</span>
+        </div>
+        <div class="kpi kpi-green">
+          <span class="kpi-label">오늘 결과물</span>
+          <b class="kpi-num" id="kpiOutput">—</b>
+          <span class="kpi-sub" id="kpiOutputSub">완료 건</span>
+        </div>
       </div>
 
+      <!-- 오피스 인트로 (짧은 요약) -->
       <div class="card intro-card">
         <span class="chip" id="officeChip">Workspace</span>
         <h2 id="officeTitle">현황을 불러오고 있어요</h2>
         <p class="sub" id="officeSub">잠시만 기다려 주세요.</p>
         <p class="dday-line" id="ddayLine"></p>
+        <details class="intro-more" id="officeMore" hidden>
+          <summary>전체 메모 보기</summary>
+          <p id="officeMoreText"></p>
+        </details>
       </div>
 
+      <!-- ② 합동 비서실 3인 보드 -->
+      <div class="card team-card" id="teamCard" hidden>
+        <div class="card-top">
+          <span class="chip chip-team">👥 합동 비서실 3인 보드</span>
+          <span class="muted" id="teamNote">나비 · 공명 · 뮤즈</span>
+        </div>
+        <div class="team-grid" id="teamGrid"></div>
+      </div>
+
+      <!-- ③ 오늘의 결과물 · 수행 중인 업무 -->
+      <div class="grid-2 flow-grid">
+        <div class="card outputs-card" id="outputsCard" hidden>
+          <div class="card-top">
+            <span class="chip chip-green">📦 오늘의 결과물</span>
+            <span class="muted" id="outputsCount">—</span>
+          </div>
+          <ul class="outputs" id="outputsList"></ul>
+        </div>
+
+        <div class="card active-card" id="activeCard" hidden>
+          <div class="card-top">
+            <span class="chip chip-live">⚡ 수행 중인 업무</span>
+            <span class="muted" id="activeCount">—</span>
+          </div>
+          <ul class="actives" id="activeList"></ul>
+        </div>
+      </div>
+
+      <!-- ④ 내 결재함 -->
+      <div class="card decisions-card" id="decisionsCard" hidden>
+        <div class="card-top">
+          <span class="chip chip-accent">📋 내 결재함</span>
+          <span class="dec-badge" id="decisionCount">—</span>
+        </div>
+        <p class="decisions-sub" id="decisionsSub">제 쪽에서 더 진행할 수 없고, 결정만 남은 안건이에요.</p>
+        <ul class="decisions" id="decisionList"></ul>
+      </div>
+
+      <!-- 오늘의 시장 요약 -->
       <div class="card market-card" id="marketCard" hidden>
         <div class="card-top">
           <span class="chip chip-blue" id="marketChip">📈 오늘의 시장 요약</span>
@@ -210,6 +270,6 @@
 
 <noscript><p class="noscript">이 페이지는 자바스크립트로 현황을 불러옵니다. 스크립트를 켜면 가동 현황이 보여요.</p></noscript>
 
-<script src="app.js?v=20261201b"></script>
+<script src="app.js?v=20261214a"></script>
 </body>
 </html>

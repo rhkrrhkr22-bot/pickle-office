@@ -247,6 +247,151 @@
     }
   }
 
+  /* ───────────────── 상단 KPI 요약 바 ───────────────── */
+  var STATE_WORD = { live: "가동 중", wait: "대기 중", hold: "보류", done: "완료" };
+
+  function renderKpi() {
+    var d = state.data || {};
+    var dday = d.dday || {};
+
+    // ① 출국까지 남은 날
+    var diff = daysUntil(dday.date);
+    $("kpiDday").textContent = ddayText(diff);
+    $("kpiDdaySub").textContent = dday.date
+      ? fmtMD(dday.date) + " " + (dday.label || "출국")
+      : "—";
+
+    // ② 결재 대기
+    var decisions = Array.isArray(d.decisions) ? d.decisions : [];
+    $("kpiDecision").textContent = decisions.length + "건";
+    $("kpiDecisionSub").textContent = decisions.length
+      ? (decisions[0].title ? "최우선 · " + decisions[0].title : "결정만 남은 안건")
+      : "결정 대기 없음";
+
+    // ③ 오늘 마감
+    var due = d.todayDeadline || null;
+    $("kpiDeadline").textContent = due && due.time ? due.time : "없음";
+    $("kpiDeadlineSub").textContent = due && due.label ? due.label : "오늘 마감 없음";
+
+    // ④ 오늘 결과물
+    var outs = Array.isArray(d.dailyOutputs) ? d.dailyOutputs : [];
+    var done = outs.filter(function (o) { return !o.state || o.state === "done"; }).length;
+    $("kpiOutput").textContent = outs.length ? done + "건" : "—";
+    $("kpiOutputSub").textContent = outs.length
+      ? "전체 " + outs.length + "건 중 완료 " + done + "건"
+      : "완료 건";
+  }
+
+  /* ───────────────── 합동 비서실 3인 보드 ───────────────── */
+  var TONES = { orange: "tone-orange", blue: "tone-blue", violet: "tone-violet", green: "tone-green", gray: "tone-gray" };
+
+  function renderTeam() {
+    var card = $("teamCard");
+    var box = $("teamGrid");
+    var team = state.data.team;
+    box.innerHTML = "";
+    if (!Array.isArray(team) || !team.length) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+
+    team.forEach(function (m) {
+      var art = el("article", "member " + (TONES[m.tone] || "tone-navy"));
+
+      var head = el("div", "member-head");
+      var av = el("span", "member-avatar", m.icon || "·");
+      av.setAttribute("aria-hidden", "true");
+      head.appendChild(av);
+
+      var id = el("div", "member-id");
+      id.appendChild(el("h4", null, m.name || ""));
+      id.appendChild(el("p", "member-platform", m.platform || ""));
+      head.appendChild(id);
+
+      var stState = m.statusState || "wait";
+      head.appendChild(el("span", "member-state is-" + stState, m.status || STATE_WORD[stState] || ""));
+      art.appendChild(head);
+
+      if (m.role) art.appendChild(el("p", "member-role", m.role));
+
+      var tags = el("div", "member-tags");
+      (m.duties || []).forEach(function (t) { tags.appendChild(el("span", null, t)); });
+      if (!(m.duties || []).length) tags.hidden = true;
+      art.appendChild(tags);
+
+      var rows = el("dl", "member-rows");
+      [["최근 결과", m.recent], ["다음 할 일", m.next]].forEach(function (pair) {
+        if (!pair[1]) return;
+        var row = el("div", null);
+        row.appendChild(el("dt", null, pair[0]));
+        row.appendChild(el("dd", null, pair[1]));
+        rows.appendChild(row);
+      });
+      art.appendChild(rows);
+
+      box.appendChild(art);
+    });
+
+    $("teamNote").textContent = team.map(function (m) { return m.name; }).filter(Boolean).join(" · ");
+  }
+
+  /* ───────────────── 오늘의 결과물 · 수행 중인 업무 ───────────────── */
+  function renderOutputs() {
+    var card = $("outputsCard");
+    var list = $("outputsList");
+    var arr = state.data.dailyOutputs;
+    list.innerHTML = "";
+    if (!Array.isArray(arr) || !arr.length) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+
+    arr.forEach(function (o) {
+      var li = el("li", "out-item");
+      li.appendChild(el("time", "out-time", o.time || "—"));
+
+      var body = el("div", "out-body");
+      var titleRow = el("div", "out-title");
+      titleRow.appendChild(el("strong", null, o.title || ""));
+      var st = o.state || "done";
+      titleRow.appendChild(el("em", "out-state is-" + st, o.stateLabel || STATE_WORD[st] || "완료"));
+      body.appendChild(titleRow);
+      if (o.detail) body.appendChild(el("span", "out-detail", o.detail));
+      li.appendChild(body);
+      list.appendChild(li);
+    });
+
+    $("outputsCount").textContent = arr.length + "건";
+  }
+
+  function renderActive() {
+    var card = $("activeCard");
+    var list = $("activeList");
+    var arr = state.data.activeTasks;
+    list.innerHTML = "";
+    if (!Array.isArray(arr) || !arr.length) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+
+    arr.forEach(function (t) {
+      var li = el("li", "act-item");
+      var st = t.state || "wait";
+      li.appendChild(el("em", "act-state is-" + st, t.stateLabel || STATE_WORD[st] || "대기"));
+
+      var body = el("div", "act-body");
+      body.appendChild(el("strong", null, t.title || ""));
+      if (t.detail) body.appendChild(el("span", "act-detail", t.detail));
+      li.appendChild(body);
+      list.appendChild(li);
+    });
+
+    $("activeCount").textContent = arr.length + "건";
+  }
+
   /* ───────────────── 내 결재함 ───────────────── */
   function renderDecisions() {
     var card = $("decisionsCard");
@@ -570,8 +715,18 @@
     $("pillUpdated").textContent = "동기화 " + stamp;
 
     $("officeTitle").textContent = overall.headline || "오피스 현황";
-    $("officeSub").textContent = overall.summary || "";
+    $("officeSub").textContent = overall.summaryShort || overall.summary || "";
     $("officeChip").textContent = state.live ? "Live status" : "Snapshot";
+
+    // 긴 통문단은 접어 두고, 짧은 요약만 첫 화면에 보이게 한다.
+    var more = $("officeMore");
+    var full = overall.summary || "";
+    if (more) {
+      var hasMore = !!overall.summaryShort && !!full && full !== overall.summaryShort;
+      more.hidden = !hasMore;
+      $("officeMoreText").textContent = hasMore ? full : "";
+      if (!hasMore) more.open = false;
+    }
 
     $("footUpdated").textContent = "status.json · " + stamp;
   }
@@ -832,7 +987,11 @@
   /* ───────────────── 렌더 / 로드 ───────────────── */
   function renderAll() {
     renderDday();
+    renderKpi();
     renderShell();
+    renderTeam();
+    renderOutputs();
+    renderActive();
     renderPins();
     renderDecisions();
     renderMarket();
@@ -878,5 +1037,5 @@
   loadStatus();
 
   // D-Day 는 자정이 지나면 바뀌므로 1분마다 다시 계산한다
-  setInterval(function () { renderDday(); }, 60000);
+  setInterval(function () { renderDday(); renderKpi(); }, 60000);
 })();
