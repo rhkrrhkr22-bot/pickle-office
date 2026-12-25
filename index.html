@@ -3,290 +3,134 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Nabi Office · 나비 본부</title>
-<meta name="theme-color" content="#eef0f3" />
+<title>나비 오피스</title>
+<meta name="theme-color" content="#f4f6f9" />
+<meta name="description" content="나비 오피스 — 오늘의 결정, 꼭지별 현황, 시장 요약을 한눈에 보는 공개 현황판" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Nabi Office · 나비 본부" />
-<meta property="og:description" content="나비·공명·뮤즈 3인이 함께 움직이는 합동 비서실 — 출국 D-Day, 오늘의 결과물, 수행 중인 업무, 결재함" />
-<meta property="og:image" content="https://rhkrrhkr22-bot.github.io/pickle-office/assets/office-map.jpg" />
+<meta property="og:title" content="나비 오피스" />
+<meta property="og:description" content="오늘의 결정, 꼭지별 현황, 시장 요약을 한눈에 보는 공개 현황판" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231b2432'/%3E%3Ctext x='32' y='43' font-family='sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E3%84%B4.%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261214e" />
+<link rel="stylesheet" href="styles.css?v=20261225a" />
 </head>
 <body>
 <div class="page">
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">ㄴ.</div>
-      <div class="brand-text">
-        <h1>Nabi Office</h1>
-        <p id="brandSub">나비 본부 · 현황 불러오는 중</p>
-      </div>
+  <header class="hdr">
+    <div class="hdr-brand">
+      <span class="logo" aria-hidden="true">ㄴ.</span>
+      <h1>나비 오피스</h1>
     </div>
-    <div class="live-wrap">
-      <div class="badge-row">
-        <span class="dday" id="ddayBadge" title="런던 출국 2027-01-18">
-          <span class="dday-num" id="ddayNum">D—</span>
-          <span class="dday-label" id="ddayLabel">런던 출국</span>
-        </span>
-        <div class="live" id="liveBadge"><span class="live-dot" aria-hidden="true"></span><span id="liveText">LIVE</span></div>
-      </div>
-      <p class="sync-note" id="syncNote">마지막 동기화 —</p>
+    <div class="hdr-meta">
+      <span class="pill pill-dday" id="ddayPill" title="런던 출국">
+        <span id="ddayText">출국 D—</span>
+      </span>
+      <span class="pill pill-sync" id="syncPill">동기화 —</span>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="오피스 섹션">
-    <button class="tab is-active" role="tab" id="tab-office" aria-selected="true" aria-controls="panel-office" data-tab="office">오피스</button>
-    <button class="tab" role="tab" id="tab-meeting" aria-selected="false" aria-controls="panel-meeting" data-tab="meeting">회의실</button>
-    <button class="tab" role="tab" id="tab-work" aria-selected="false" aria-controls="panel-work" data-tab="work">작업실</button>
-    <button class="tab" role="tab" id="tab-status" aria-selected="false" aria-controls="panel-status" data-tab="status">현황</button>
-    <button class="tab" role="tab" id="tab-memo" aria-selected="false" aria-controls="panel-memo" data-tab="memo">메모</button>
-  </nav>
+  <div class="tabbar">
+    <nav class="tabs" role="tablist" aria-label="화면 선택">
+      <button class="tab is-active" type="button" role="tab" id="tab-summary" aria-selected="true" aria-controls="panel-summary" data-tab="summary">요약</button>
+      <button class="tab" type="button" role="tab" id="tab-market" aria-selected="false" aria-controls="panel-market" data-tab="market" tabindex="-1">시장·아카이브</button>
+      <button class="tab" type="button" role="tab" id="tab-tasks" aria-selected="false" aria-controls="panel-tasks" data-tab="tasks" tabindex="-1">전체 작업</button>
+    </nav>
+  </div>
 
   <main>
-    <!-- 오피스 -->
-    <section class="panel is-active" id="panel-office" role="tabpanel" aria-labelledby="tab-office" data-panel="office">
+    <div class="card load-error" id="loadError" hidden>
+      <strong>현황을 불러오지 못했어요.</strong>
+      <p>잠시 후 새로고침해 주세요. <span class="load-error-detail"></span></p>
+    </div>
 
-      <!-- ① 상단 KPI 요약 바 -->
-      <div class="kpi-strip" id="kpiStrip" aria-label="한눈에 보기">
-        <div class="kpi kpi-navy">
-          <span class="kpi-label">런던 출국</span>
-          <b class="kpi-num" id="kpiDday">D—</b>
-          <span class="kpi-sub" id="kpiDdaySub">—</span>
-        </div>
-        <div class="kpi kpi-amber">
-          <span class="kpi-label">결재 대기</span>
-          <b class="kpi-num" id="kpiDecision">—</b>
-          <span class="kpi-sub" id="kpiDecisionSub">결정만 남은 안건</span>
-        </div>
-        <div class="kpi kpi-red">
-          <span class="kpi-label">오늘 마감</span>
-          <b class="kpi-num" id="kpiDeadline">—</b>
-          <span class="kpi-sub" id="kpiDeadlineSub">—</span>
-        </div>
-        <div class="kpi kpi-green">
-          <span class="kpi-label">오늘 결과물</span>
-          <b class="kpi-num" id="kpiOutput">—</b>
-          <span class="kpi-sub" id="kpiOutputSub">완료 건</span>
-        </div>
+    <!-- 요약 (기본 화면) -->
+    <section class="panel is-active" id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" data-panel="summary">
+
+      <div class="block-head">
+        <h2>내 결정</h2>
+        <span class="count" id="decisionCount">—</span>
+      </div>
+      <ul class="decisions" id="decisionList" aria-live="polite"></ul>
+
+      <div class="block-head">
+        <h2>꼭지별 현황</h2>
+        <span class="muted">지금 하고 있는 일</span>
+      </div>
+      <div class="tracks" id="trackGrid"></div>
+
+      <details class="card market-fold" id="marketFold" hidden>
+        <summary>
+          <span class="fold-main">
+            <span class="fold-title">오늘의 시장 요약</span>
+            <span class="fold-date" id="marketFoldDate"></span>
+            <span class="fold-status" id="marketFoldStatus" hidden></span>
+          </span>
+          <span class="fold-arrow" aria-hidden="true">▾</span>
+          <span class="fold-chips" id="marketFoldChips"></span>
+        </summary>
+        <div class="market-fold-body" id="marketFoldBody"></div>
+      </details>
+
+    </section>
+
+    <!-- 시장·아카이브 -->
+    <section class="panel" id="panel-market" role="tabpanel" aria-labelledby="tab-market" data-panel="market" hidden>
+
+      <div class="block-head">
+        <h2>시장·아카이브</h2>
+        <span class="muted">공개 시장 데이터 요약</span>
       </div>
 
-      <!-- 오피스 인트로 (짧은 요약) -->
-      <div class="card intro-card">
-        <span class="chip" id="officeChip">Workspace</span>
-        <h2 id="officeTitle">현황을 불러오고 있어요</h2>
-        <p class="sub" id="officeSub">잠시만 기다려 주세요.</p>
-        <p class="dday-line" id="ddayLine"></p>
-        <details class="intro-more" id="officeMore" hidden>
-          <summary>전체 메모 보기</summary>
-          <p id="officeMoreText"></p>
-        </details>
-      </div>
-
-      <!-- ② 합동 비서실 3인 보드 -->
-      <div class="card team-card" id="teamCard" hidden>
-        <div class="card-top">
-          <span class="chip chip-team">👥 합동 비서실 3인 보드</span>
-          <span class="muted" id="teamNote">나비 · 공명 · 뮤즈</span>
-        </div>
-        <div class="team-grid" id="teamGrid"></div>
-      </div>
-
-      <!-- ③ 오늘의 결과물 · 수행 중인 업무 -->
-      <div class="grid-2 flow-grid">
-        <div class="card outputs-card" id="outputsCard" hidden>
-          <div class="card-top">
-            <span class="chip chip-green">📦 오늘의 결과물</span>
-            <span class="muted" id="outputsCount">—</span>
+      <article class="card brief-card" id="marketCurrent">
+        <header class="brief-head">
+          <div class="brief-title-row">
+            <h3>오늘의 시장 요약</h3>
+            <span class="mstatus" id="briefStatus" hidden>—</span>
           </div>
-          <ul class="outputs" id="outputsList"></ul>
-        </div>
+          <p class="brief-meta" id="briefMeta">—</p>
+        </header>
+        <div class="brief-body" id="briefBody"></div>
+        <p class="brief-foot" id="briefFoot"></p>
+      </article>
 
-        <div class="card active-card" id="activeCard" hidden>
-          <div class="card-top">
-            <span class="chip chip-live">⚡ 수행 중인 업무</span>
-            <span class="muted" id="activeCount">—</span>
-          </div>
-          <ul class="actives" id="activeList"></ul>
-        </div>
+      <div class="block-head block-head-sub">
+        <h3 class="h3">지난 브리핑</h3>
+        <span class="muted" id="archiveCount">—</span>
       </div>
+      <ul class="arch-list" id="archiveList"></ul>
 
-      <!-- ④ 내 결재함 -->
-      <div class="card decisions-card" id="decisionsCard" hidden>
-        <div class="card-top">
-          <span class="chip chip-accent">📋 내 결재함</span>
-          <span class="dec-badge" id="decisionCount">—</span>
-        </div>
-        <p class="decisions-sub" id="decisionsSub">제 쪽에서 더 진행할 수 없고, 결정만 남은 안건이에요.</p>
-        <ul class="decisions" id="decisionList"></ul>
-      </div>
-
-      <!-- 오늘의 시장 요약 -->
-      <div class="card market-card" id="marketCard" hidden>
-        <div class="card-top">
-          <span class="chip chip-blue" id="marketChip">📈 오늘의 시장 요약</span>
-          <span class="market-badge" id="marketStatus" hidden>—</span>
-          <span class="muted" id="marketAsOf">—</span>
-        </div>
-        <div class="market-days" id="marketDays" role="group" aria-label="브리핑 날짜 선택"></div>
-        <p class="market-warn" id="marketWarn" hidden></p>
-        <div class="market-rows" id="marketRows"></div>
-        <ul class="market-summary" id="marketSummary"></ul>
-        <p class="notice" id="marketNote"></p>
-      </div>
-
-      <div class="controls">
-        <button class="pill pill-toggle" id="motionToggle" type="button" aria-pressed="true">
-          <span class="pill-dot" aria-hidden="true"></span><span id="motionLabel">모션 ON</span>
-        </button>
-        <span class="pill" id="pillParts">가동 파트 —</span>
-        <span class="pill" id="pillUpdated">동기화 —</span>
-      </div>
-
-      <div class="map-card">
-        <div class="map-wrap" id="mapWrap">
-          <img src="assets/office-map.jpg" alt="나비 오피스 3D 아이소메트릭 평면도 — 대회의실, 지휘실, 파티션 책상 3개, 라운지" />
-          <div class="pins" id="pins"></div>
-        </div>
-      </div>
-
-      <div class="card detail" id="detailCard" aria-live="polite">
-        <div class="detail-head">
-          <div>
-            <span class="chip" id="detailKind">공간 · 총괄</span>
-            <h3 id="detailName">지휘실</h3>
-          </div>
-          <span class="status-dot" id="detailStatus">가동 중</span>
-        </div>
-        <p class="detail-sub" id="detailOwner">나비 · 본부 총괄</p>
-        <p class="detail-desc" id="detailDesc">현황 데이터를 불러오면 이 자리의 최근 진행 상황이 여기에 표시됩니다.</p>
-        <ul class="detail-list" id="detailList"></ul>
-        <button class="link-btn" id="detailJump" data-jump="status" type="button">현황 탭 열기 →</button>
-      </div>
     </section>
 
-    <!-- 회의실 -->
-    <section class="panel" id="panel-meeting" role="tabpanel" aria-labelledby="tab-meeting" data-panel="meeting" hidden>
-      <div class="section-head">
-        <h2>회의실</h2>
-        <p>대회의실과 소회의실 사용 현황, 그리고 이번 주 안건이에요.</p>
+    <!-- 전체 작업 -->
+    <section class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" data-panel="tasks" hidden>
+
+      <div class="block-head">
+        <h2>전체 작업</h2>
+        <span class="muted" id="tasksStats">—</span>
       </div>
 
-      <div class="grid-2" id="meetingRooms"></div>
-
-      <div class="card">
-        <div class="card-top">
-          <span class="chip">이번 주 안건</span>
-          <span class="muted" id="agendaCount">—</span>
-        </div>
-        <ul class="agenda" id="agendaList"></ul>
-      </div>
-    </section>
-
-    <!-- 작업실 -->
-    <section class="panel" id="panel-work" role="tabpanel" aria-labelledby="tab-work" data-panel="work" hidden>
-      <div class="section-head">
-        <h2>작업실</h2>
-        <p>파티션 책상 3개와 지휘실에서 돌아가는 4개 파트의 오늘 작업이에요.</p>
+      <div class="filters" id="taskFilters" role="group" aria-label="상태 필터">
+        <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">전체 <span class="filter-n" id="cntAll">—</span></button>
+        <button class="filter" type="button" data-filter="live" aria-pressed="false">진행 <span class="filter-n" id="cntLive">—</span></button>
+        <button class="filter" type="button" data-filter="wait" aria-pressed="false">대기 <span class="filter-n" id="cntWait">—</span></button>
+        <button class="filter" type="button" data-filter="done" aria-pressed="false">완료 <span class="filter-n" id="cntDone">—</span></button>
       </div>
 
-      <div class="grid-2" id="partCards"></div>
+      <div class="card task-card" id="taskGroups" aria-live="polite"></div>
 
-      <div class="card">
-        <div class="card-top">
-          <span class="chip">작업 보드</span>
-          <span class="muted" id="taskCount">—</span>
-        </div>
-        <ul class="tasks" id="taskList"></ul>
-      </div>
-    </section>
-
-    <!-- 현황 -->
-    <section class="panel" id="panel-status" role="tabpanel" aria-labelledby="tab-status" data-panel="status" hidden>
-      <div class="section-head">
-        <h2>현황</h2>
-        <p>가동 상태와 실제 체크리스트 진도, 출국까지의 시간축을 한눈에 보여드려요.</p>
-      </div>
-
-      <div class="stats" id="statsGrid"></div>
-
-      <div class="card" id="timelineCard">
-        <div class="card-top">
-          <span class="chip">🗓 타임라인</span>
-          <span class="muted" id="timelineNote">—</span>
-        </div>
-        <div class="timeline" id="timelineWrap"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <span class="chip">파트별 체크리스트</span>
-          <span class="muted" id="progressNote">오늘 기준</span>
-        </div>
-        <div class="progress" id="progressRows"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <span class="chip">최근 활동</span>
-          <span class="muted" id="feedNote">—</span>
-        </div>
-        <ul class="feed" id="feedList"></ul>
-        <p class="notice" id="statusNotice">현황 데이터를 불러오면 최근 활동이 여기에 표시됩니다.</p>
-      </div>
-    </section>
-
-    <!-- 메모 -->
-    <section class="panel" id="panel-memo" role="tabpanel" aria-labelledby="tab-memo" data-panel="memo" hidden>
-      <div class="section-head">
-        <h2>메모</h2>
-        <p>오피스에 남겨 둘 짧은 메모예요. 이 브라우저에만 저장돼요.</p>
-      </div>
-
-      <div class="card">
-        <form class="memo-form" id="memoForm">
-          <input id="memoInput" type="text" maxlength="120" placeholder="메모를 입력하세요 (최대 120자)" autocomplete="off" aria-label="메모 입력" />
-          <button class="save-btn" type="submit">추가</button>
-        </form>
-        <p class="notice">이 브라우저에만 저장됩니다 (localStorage) · 이 기기에서만 보이는 개인 메모</p>
-        <div class="memo-head">
-          <span class="chip">저장된 메모</span>
-          <span class="muted" id="memoCount">0개</span>
-        </div>
-        <ul class="memo-list" id="memoList"></ul>
-        <p class="memo-empty" id="memoEmpty">아직 메모가 없어요. 첫 메모를 남겨 보세요.</p>
-      </div>
     </section>
   </main>
 
   <footer class="foot">
-    <span>Nabi Office</span>
+    <span>나비 오피스</span>
     <span class="foot-sep">·</span>
     <span>status.json 연동</span>
     <span class="foot-sep">·</span>
-    <span id="footUpdated">—</span>
+    <span id="footUpdated">갱신 —</span>
   </footer>
 </div>
 
-<!-- 결과물·구성원 상세 보기 시트 -->
-<div class="sheet-wrap" id="detailSheet" hidden>
-  <div class="sheet-veil" id="sheetVeil" aria-hidden="true"></div>
-  <div class="sheet" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-describedby="sheetSummary" tabindex="-1">
-    <div class="sheet-grip" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <div class="sheet-head-text">
-        <span class="chip chip-green" id="sheetKind">결과물</span>
-        <h3 id="sheetTitle">상세 보기</h3>
-        <p class="sheet-meta" id="sheetMeta"></p>
-      </div>
-      <button class="sheet-close" id="sheetClose" type="button" aria-label="상세 보기 닫기">✕</button>
-    </div>
-    <div class="sheet-body" id="sheetBody"></div>
-  </div>
-</div>
+<noscript><p class="noscript">이 페이지는 자바스크립트로 현황을 불러옵니다. 스크립트를 켜면 현황이 보여요.</p></noscript>
 
-<noscript><p class="noscript">이 페이지는 자바스크립트로 현황을 불러옵니다. 스크립트를 켜면 가동 현황이 보여요.</p></noscript>
-
-<script src="app.js?v=20261214e"></script>
+<script src="app.js?v=20261225a"></script>
 </body>
 </html>
