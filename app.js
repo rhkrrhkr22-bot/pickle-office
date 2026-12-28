@@ -228,7 +228,8 @@
   }
 
   function isHoliday(brief) {
-    return /휴장/.test(String((brief && brief.session) || "") + " " + String((brief && brief.asOf) || ""));
+    /* 세션 표시(session)만 본다 — asOf에는 전일 휴장 안내(예: '12/25 성탄절 휴장')가 섞여 개장일을 휴장으로 오판한다 */
+    return /휴장/.test(String((brief && brief.session) || ""));
   }
 
   function renderMarket(data) {
